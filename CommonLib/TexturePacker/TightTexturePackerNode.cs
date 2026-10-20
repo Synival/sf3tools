@@ -48,17 +48,18 @@ namespace CommonLib.TexturePacker {
             => AddRecursive(tex, false, TryRotate);
 
         private ITexturePackerNode AddRecursive(IAnimatedTextureFrame tex, bool rotated, bool tryRotate) {
-            var padding     = Padding;
-            var padding2    = padding * 2;
-            var innerWidth  = rotated ? tex.Height : tex.Width;
-            var innerHeight = rotated ? tex.Width  : tex.Height;
-            var outerWidth  = innerWidth  + padding2;
-            var outerHeight = innerHeight + padding2;
-
             // If there's no image assigned yet, attempt to add it.
             if (Texture == null) {
+                var padding     = Padding;
+                var padding2    = padding * 2;
+                var innerWidth  = rotated ? tex.Height : tex.Width;
+                var innerHeight = rotated ? tex.Width  : tex.Height;
+                var outerWidth  = innerWidth  + padding2;
+                var outerHeight = innerHeight + padding2;
+
                 // If the image fits within the bounds of the PackedNode, add it.
-                if (outerWidth <= OuterRect.Width && outerHeight <= OuterRect.Height) {
+                // Left-most squares should always make enough room for the texture.
+                if (OuterRect.X == 0 || (outerWidth <= OuterRect.Width && outerHeight <= OuterRect.Height)) {
                     Texture = tex;
 
                     // If there's room to the right, add an empty node to the right.
@@ -87,11 +88,11 @@ namespace CommonLib.TexturePacker {
                     // TODO: else, if there's remaining space below, add that as 'Left'.  we'll need a parent reference for that.
 
                     OuterRect = new Rectangle(OuterRect.X, OuterRect.Y, outerWidth, outerHeight);
-                    InnerRect = new Rectangle(OuterRect.X + padding, OuterRect.Y + padding, outerWidth - padding2, outerHeight - padding2);
+                    InnerRect = new Rectangle(OuterRect.X + padding, OuterRect.Y + padding, innerWidth, innerHeight);
                     if (InnerRect.Width < 0 || InnerRect.Height < 0)
                         throw new InvalidOperationException($"{nameof(InnerRect)} somehow has negative size");
 
-                    Rotation = rotated ? TextureRotateType.Rotate270CW : TextureRotateType.NoRotation;
+                    Rotation = rotated ? TextureRotateType.Rotate90CW : TextureRotateType.NoRotation;
                     return this;
                 }
 
