@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Drawing;
 using CommonLib.Imaging;
 using CommonLib.Types;
@@ -11,9 +10,6 @@ namespace CommonLib.TexturePacker {
             InnerRect = innerNode;
             OuterRect = outerRect;
         }
-
-        public ITexturePackerNode Add(IAnimatedTextureFrame tex)
-            => throw new NotSupportedException();
 
         public IAnimatedTextureFrame Texture { get; }
         public Rectangle InnerRect { get; }
