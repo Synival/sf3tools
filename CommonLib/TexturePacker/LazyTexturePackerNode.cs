@@ -5,9 +5,9 @@ using CommonLib.Types;
 
 namespace CommonLib.TexturePacker {
     public class LazyTexturePackerNode : ITexturePackerNode {
-        public LazyTexturePackerNode(IAnimatedTextureFrame tex, Rectangle innerNode, Rectangle outerRect) {
+        public LazyTexturePackerNode(IAnimatedTextureFrame tex, Rectangle innerRect, Rectangle outerRect) {
             Texture   = tex;
-            InnerRect = innerNode;
+            InnerRect = innerRect;
             OuterRect = outerRect;
         }
 
@@ -16,7 +16,7 @@ namespace CommonLib.TexturePacker {
         public Rectangle OuterRect { get; }
 
         public TextureRotateType Rotation => TextureRotateType.NoRotation;
+        public TextureFlipType Flip => TextureFlipType.NoFlip;
         public IEnumerable<ITexturePackerNode> Children => new ITexturePackerNode[0];
-
     }
 }

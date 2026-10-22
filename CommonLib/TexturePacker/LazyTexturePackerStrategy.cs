@@ -38,14 +38,18 @@ namespace CommonLib.TexturePacker {
             var outerWidth  = innerWidth  + padding * 2;
             var outerHeight = innerHeight + padding * 2;
 
-            var newChild = new LazyTexturePackerNode(
+            return Add(new LazyTexturePackerNode(
                 tex,
                 new Rectangle(OuterRect.Width + padding, padding, innerWidth, innerHeight),
                 new Rectangle(OuterRect.Width, 0, outerWidth, outerHeight)
-            );
+            ));
+        }
 
+        public ITexturePackerNode Add(ITexturePackerNode newChild) {
+            var padding = Padding;
             _childList.Add(newChild);
-            outerHeight = Math.Max(OuterRect.Height, newChild.OuterRect.Height);
+
+            var outerHeight = Math.Max(OuterRect.Height, newChild.OuterRect.Height);
             OuterRect = new Rectangle(0, 0, newChild.OuterRect.Right, outerHeight);
             InnerRect = new Rectangle(padding, padding, OuterRect.Width - padding * 2, OuterRect.Height - padding * 2);
 
@@ -61,6 +65,7 @@ namespace CommonLib.TexturePacker {
 
         public IAnimatedTextureFrame Texture => null;
         public TextureRotateType Rotation => TextureRotateType.NoRotation;
+        public TextureFlipType Flip => TextureFlipType.NoFlip;
 
         public Rectangle InnerRect { get; private set; } = new Rectangle(0, 0, 0, 0);
         public Rectangle OuterRect { get; private set; } = new Rectangle(0, 0, 0, 0);

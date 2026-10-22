@@ -148,6 +148,7 @@ namespace CommonLib.TexturePacker {
         public Rectangle InnerRect { get; private set; }
         public Rectangle OuterRect { get; private set; }
         public TextureRotateType Rotation { get; private set; } = TextureRotateType.NoRotation;
+        public TextureFlipType Flip => TextureFlipType.NoFlip;
         public IAnimatedTextureFrame Texture { get; private set; } = null;
 
         public int Padding { get; }

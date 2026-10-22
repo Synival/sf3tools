@@ -177,75 +177,92 @@ namespace CommonLib.TexturePacker {
                 return;
 
             if (node.Texture != null && node.Texture.BitmapDataARGB8888 != null) {
-                void CopyImage() {
-                    // Should never happen, but in case it does, fail instead of crashing really hard due to memcpy().
-                    if (atlas.PixelFormat != PixelFormat.Format32bppArgb)
-                        throw new InvalidOperationException();
+                // Should never happen, but in case it does, fail instead of crashing really hard due to memcpy().
+                if (atlas.PixelFormat != PixelFormat.Format32bppArgb)
+                    throw new InvalidOperationException();
 
-                    var imageData = node.Texture.BitmapDataARGB8888;
+                var imageData = node.Texture.BitmapDataARGB8888;
 
-                    // Scan for transparent pixels. If there are any, turn the flag on.
-                    if (!HasTransparency) {
-                        for (var i = 3; i < imageData.Length; i += 4) {
-                            if (imageData[i] != 255) {
-                                HasTransparency = true;
-                                break;
-                            }
+                // Scan for transparent pixels. If there are any, turn the flag on.
+                if (!HasTransparency) {
+                    for (var i = 3; i < imageData.Length; i += 4) {
+                        if (imageData[i] != 255) {
+                            HasTransparency = true;
+                            break;
                         }
                     }
-
-                    // Rotate the byte array clockwise if rotated.
-                    // This does kind of a lazy method of rotating clockwise 'n' times to avoid branching. Is slow!
-                    var rotations = node.Rotation.GetCWRotationCount();
-                    if (rotations > 0) {
-                        var dataWidth  = node.Texture.Width;
-                        var dataHeight = node.Texture.Height;
-                        for (int i = 0; i < rotations; i++) {
-                            var newImageData = new byte[imageData.Length];
-                            var posIn = 0;
-                            for (var inY = 0; inY < dataHeight; inY++) {
-                                var outX = dataHeight - inY - 1;
-                                for (var inX = 0; inX < dataWidth; inX++) {
-                                    var outY = inX;
-                                    var posOut = (outY * dataHeight + outX) * 4;
-                                    for (var c = 0; c < 4; c++)
-                                        newImageData[posOut++] = imageData[posIn++];
-                                }
-                            }
-
-                            imageData = newImageData;
-                            (dataWidth, dataHeight) = (dataHeight, dataWidth);
-                        }
-                    }
-
-                    // Write to the texture atlas!
-                    var bitmapToData = atlas.LockBits(new Rectangle(0, 0, atlas.Width, atlas.Height), ImageLockMode.WriteOnly, atlas.PixelFormat);
-
-                    // Determine the stride for the output data (the amount of bytes to move per row).
-                    const int bpp = 4;
-                    var strideTo = Math.Abs(bitmapToData.Stride);
-                    if (strideTo != bpp * bitmapToData.Width)
-                        throw new InvalidOperationException();
-
-                    // Determine the stride for the input data.
-                    var strideFrom = node.InnerRect.Width * 4;
-
-                    // Start writing, row by row.
-                    var posTo = strideTo * node.InnerRect.Top + node.InnerRect.Left * bpp;
-                    unsafe {
-                        fixed (byte* imageDataPtr = imageData) {
-                            var posFrom = 0;
-                            for (var row = 0; row < node.InnerRect.Height; row++) {
-                                _ = MemCpyUnsafe(bitmapToData.Scan0 + posTo, (IntPtr) (imageDataPtr + posFrom), strideFrom);
-                                posTo += strideTo;
-                                posFrom += strideFrom;
-                            }
-                        }
-                    }
-
-                    atlas.UnlockBits(bitmapToData);
                 }
-                CopyImage();
+
+                if (node.Flip != TextureFlipType.NoFlip) {
+                    var swapX = node.Flip == TextureFlipType.Horizontal || node.Flip == TextureFlipType.Both;
+                    var swapY = node.Flip == TextureFlipType.Vertical   || node.Flip == TextureFlipType.Both;
+
+                    var w = node.Texture.Width;
+                    var h = node.Texture.Height;
+
+                    var newImageData = new byte[imageData.Length];
+                    for (var y = 0; y < h; y++) {
+                        var inY = swapY ? (h - y - 1) : y;
+                        for (var x = 0; x < w; x++) {
+                            var inX = swapX ? (w - x - 1) : x;
+                            for (var c = 0; c < 4; c++)
+                                newImageData[((y * w) + x) * 4 + c] = imageData[((inY * w) + inX) * 4 + c];
+                        }
+                    }
+
+                    imageData = newImageData;
+                }
+
+                // Rotate the byte array clockwise if rotated.
+                // This does kind of a lazy method of rotating clockwise 'n' times to avoid branching. Is slow!
+                var rotations = node.Rotation.GetCWRotationCount();
+                if (rotations > 0) {
+                    var dataWidth  = node.Texture.Width;
+                    var dataHeight = node.Texture.Height;
+                    for (var i = 0; i < rotations; i++) {
+                        var newImageData = new byte[imageData.Length];
+                        var posIn = 0;
+                        for (var inY = 0; inY < dataHeight; inY++) {
+                            var outX = dataHeight - inY - 1;
+                            for (var inX = 0; inX < dataWidth; inX++) {
+                                var outY = inX;
+                                var posOut = (outY * dataHeight + outX) * 4;
+                                for (var c = 0; c < 4; c++)
+                                    newImageData[posOut++] = imageData[posIn++];
+                            }
+                        }
+
+                        imageData = newImageData;
+                        (dataWidth, dataHeight) = (dataHeight, dataWidth);
+                    }
+                }
+
+                // Write to the texture atlas!
+                var bitmapToData = atlas.LockBits(new Rectangle(0, 0, atlas.Width, atlas.Height), ImageLockMode.WriteOnly, atlas.PixelFormat);
+
+                // Determine the stride for the output data (the amount of bytes to move per row).
+                const int bpp = 4;
+                var strideTo = Math.Abs(bitmapToData.Stride);
+                if (strideTo != bpp * bitmapToData.Width)
+                    throw new InvalidOperationException();
+
+                // Determine the stride for the input data.
+                var strideFrom = node.InnerRect.Width * 4;
+
+                // Start writing, row by row.
+                var posTo = strideTo * node.InnerRect.Top + node.InnerRect.Left * bpp;
+                unsafe {
+                    fixed (byte* imageDataPtr = imageData) {
+                        var posFrom = 0;
+                        for (var row = 0; row < node.InnerRect.Height; row++) {
+                            _ = MemCpyUnsafe(bitmapToData.Scan0 + posTo, (IntPtr) (imageDataPtr + posFrom), strideFrom);
+                            posTo += strideTo;
+                            posFrom += strideFrom;
+                        }
+                    }
+                }
+
+                atlas.UnlockBits(bitmapToData);
             }
 
             foreach (var childNode in node.Children)

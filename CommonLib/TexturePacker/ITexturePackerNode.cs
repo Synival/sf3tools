@@ -9,6 +9,7 @@ namespace CommonLib.TexturePacker {
         Rectangle InnerRect { get; }
         Rectangle OuterRect { get; }
         TextureRotateType Rotation { get; }
+        TextureFlipType Flip { get; }
 
         IEnumerable<ITexturePackerNode> Children { get; }
     }
