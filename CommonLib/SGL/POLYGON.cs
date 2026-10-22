@@ -36,6 +36,31 @@ namespace CommonLib.SGL {
                 case POLYGON_NormalCalculationMethod.AdjacentTriangles:
                     return GetCornerNormal(vertexCorner);
 
+                case POLYGON_NormalCalculationMethod.OppositeEdgeAverage: {
+                    VECTOR blToBr   = Vertices[0] - Vertices[1];
+                    VECTOR ulToUr   = Vertices[3] - Vertices[2];
+                    VECTOR avgRight = (blToBr + ulToUr) * 0.5f;
+
+                    VECTOR brToUr   = Vertices[3] - Vertices[0];
+                    VECTOR blToUl   = Vertices[2] - Vertices[1];
+                    VECTOR avgBack  = (brToUr + blToUl) * 0.5f;
+
+                    return VECTOR.Cross(avgRight, avgBack).Normalized();
+                }
+
+                case POLYGON_NormalCalculationMethod.NewellsMethod: {
+                    VECTOR normal = new VECTOR();
+                    for (int i = 0; i < Vertices.Length; i++) {
+                        VECTOR current = Vertices[i];
+                        VECTOR next = Vertices[(i + 1) % Vertices.Length];
+    
+                        normal.X += (next.Y - current.Y) * (next.Z + current.Z);
+                        normal.Y += (next.Z - current.Z) * (next.X + current.X);
+                        normal.Z += (next.X - current.X) * (next.Y + current.Y);
+                    }
+                    return normal.Normalized();
+                }
+
                 case POLYGON_NormalCalculationMethod.AverageOfAllTriangles:
                 case POLYGON_NormalCalculationMethod.MostExtremeVerticalTriangle:
                 case POLYGON_NormalCalculationMethod.WeightedVerticalTriangles:

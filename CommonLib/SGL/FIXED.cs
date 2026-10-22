@@ -53,6 +53,7 @@
 
         public static FIXED operator +(FIXED lhs, FIXED rhs) => new FIXED(lhs.RawInt + rhs.RawInt, true);
         public static FIXED operator -(FIXED lhs, FIXED rhs) => new FIXED(lhs.RawInt - rhs.RawInt, true);
+        public static FIXED operator *(FIXED lhs, FIXED rhs) => new FIXED(lhs.Float * rhs.Float, 0);
 
         // Short comparisons / operators (RHS)
         public static bool operator ==(FIXED lhs, short rhs) => lhs.RawInt == rhs;
