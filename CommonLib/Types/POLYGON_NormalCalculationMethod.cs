@@ -28,7 +28,14 @@
         /// </summary>
         AdjacentTriangles,
 
+        /// <summary>
+        /// Good but not best method that average vectors of opposite edges for the dot product components.
+        /// </summary>
         OppositeEdgeAverage,
+
+        /// <summary>
+        /// "Newell's Method", which workss for non-co-planar quads and doesn't have bias.
+        /// </summary>
         NewellsMethod,
     }
 }
