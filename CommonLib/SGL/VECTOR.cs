@@ -88,6 +88,9 @@ namespace CommonLib.SGL {
             );
         }
 
+        public static VECTOR operator -(VECTOR vec)
+            => new VECTOR(-vec.X, -vec.Y, -vec.Z);
+
         public static VECTOR Cross(VECTOR lhs, VECTOR rhs) {
             return new VECTOR(
                 lhs.Y.Float * rhs.Z.Float - lhs.Z.Float * rhs.Y.Float,
@@ -96,7 +99,15 @@ namespace CommonLib.SGL {
             );
         }
 
-        public float GetLength() => (float) Math.Sqrt(X.Float * X.Float + Y.Float * Y.Float + Z.Float * Z.Float);
+        public float GetLengthSquared() {
+            float x = X.Float;
+            float y = Y.Float;
+            float z = Z.Float;
+            return x*x + y*y + z*z;
+        }
+
+        public float GetLength()
+            => (float) Math.Sqrt(GetLengthSquared());
 
         public VECTOR Normalized() {
             var length = GetLength();
@@ -110,5 +121,8 @@ namespace CommonLib.SGL {
                 { "Z", Z.Float },
             };
         }
+
+        public static float Dot(VECTOR a, VECTOR b)
+            => (a.X.Float * b.X.Float) + (a.Y.Float * b.Y.Float) + (a.Z.Float * b.Z.Float);
     }
 }
