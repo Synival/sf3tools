@@ -1,8 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using CommonLib.Imaging;
 using CommonLib.SGL;
+using CommonLib.Types;
+using CommonLib.Utils;
 
 namespace CommonLib.TexturePacker {
     public class ModelTexturePackerStrategy : ITexturePackerStrategyImpl {
@@ -12,12 +15,22 @@ namespace CommonLib.TexturePacker {
                 Face     = face;
                 Texture  = texture;
                 TexSize  = (texture == null) ? 0 : texture.Width * texture.Height;
+                Rotation = DetermineRotation();
+                Flip     = (face.Attributes.HFlip ? TextureFlipType.Horizontal : TextureFlipType.NoFlip) |
+                           (face.Attributes.VFlip ? TextureFlipType.Vertical   : TextureFlipType.NoFlip);
+            }
+
+            private TextureRotateType DetermineRotation() {
+                var points = Face.VertexIndices.Select(x => Strategy.Model.Vertices[x]).ToArray();
+                return (TextureRotateType) ((4 - (int) PolygonUtils.GetClosestWorldOrientationForTexture(points)) % 4);
             }
 
             public readonly ModelTexturePackerStrategy Strategy;
             public readonly ISGL_ModelFace Face;
             public readonly IAnimatableTexture Texture;
             public readonly int TexSize;
+            public readonly TextureRotateType Rotation;
+            public readonly TextureFlipType Flip;
 
             public int GetConnectionCount() {
                 // TODO: The actual thing
@@ -50,8 +63,22 @@ namespace CommonLib.TexturePacker {
 
             public void Commit() {
                 // TODO: The actual thing
-                foreach (var face in _facesPlaced)
-                    Strategy._rootNode.Add(new MockAnimatedTextureFrame(face.Texture));
+                const int padding = 1;
+
+                foreach (var face in _facesPlaced) {
+                    var tex = new MockAnimatedTextureFrame(face.Texture);
+
+                    // Rotate the node bounding boxes if 90 or 270 degrees.
+                    (var w, var h) = (tex.Width, tex.Height);
+                    if (((int) face.Rotation) % 2 == 1)
+                        (w, h) = (h, w);
+
+                    _ = Strategy._rootNode.Add(new ModelTexturePackerNode(face.Face, tex,
+                        new Rectangle(Strategy._rootNode.OuterRect.Right + padding, padding, w, h),
+                        new Rectangle(Strategy._rootNode.OuterRect.Right, 0, w + padding * 2, h + padding * 2),
+                        face.Rotation, face.Flip
+                    ));
+                }
                 _facesPlaced.Clear();
                 _facesNotPlaced.Clear();
             }
@@ -72,17 +99,15 @@ namespace CommonLib.TexturePacker {
             private List<FaceNode> _facesNotPlaced = new List<FaceNode>();
         };
 
-        private enum FaceEdge { Top = 0, Right = 1, Bottom = 2, Left = 3 }
-
         private class FaceConnection {
-            public FaceConnection(FaceNode faceFrom, FaceEdge edge, FaceNode faceTo) {
+            public FaceConnection(FaceNode faceFrom, ModelTexturePackerEdge edge, FaceNode faceTo) {
                 FaceFrom = faceFrom;
                 Edge     = edge;
                 FaceTo   = faceTo;
             }
 
             public readonly FaceNode FaceFrom;
-            public readonly FaceEdge Edge;
+            public readonly ModelTexturePackerEdge Edge;
             public readonly FaceNode FaceTo;
 
             public float GetEdgeConnectionScore() {
