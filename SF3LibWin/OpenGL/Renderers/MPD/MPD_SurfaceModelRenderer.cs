@@ -18,6 +18,7 @@ namespace SF3.Win.OpenGL.Renderers.MPD {
             var eventIdsTexture     = options.DrawEventIDs     ? surfaceModel.EventIDsTexture     : general.TransparentBlackTexture;
             var lightingTexture     = lighting.LightingTexture ?? general.WhiteTexture;
 
+            GL.FrontFace(FrontFaceDirection.Cw);
             GL.Enable(EnableCap.PolygonOffsetFill);
             GL.PolygonOffset(-3.0f, -3.0f);
             GL.DepthFunc(DepthFunction.Lequal);
@@ -48,23 +49,27 @@ namespace SF3.Win.OpenGL.Renderers.MPD {
 
             GL.DepthFunc(DepthFunction.Less);
             GL.Disable(EnableCap.PolygonOffsetFill);
+            GL.FrontFace(FrontFaceDirection.Ccw);
         }
 
         public void DrawWireframe(GeneralResources general, MPD_SurfaceModelResources surfaceModel) {
             if (surfaceModel?.Blocks == null)
                 return;
 
+            GL.FrontFace(FrontFaceDirection.Cw);
             foreach (var block in surfaceModel.Blocks) {
                 block.UntexturedModel?.Draw(general.WireframeShader, null);
                 block.MissingTexturesModel?.Draw(general.WireframeShader, null);
                 block.Model?.Draw(general.WireframeShader, null);
             }
+            GL.FrontFace(FrontFaceDirection.Ccw);
         }
 
         public void DrawNormals(GeneralResources general, MPD_SurfaceModelResources surfaceModel) {
             if (!(surfaceModel?.Blocks?.Length > 0))
                 return;
 
+            GL.FrontFace(FrontFaceDirection.Cw);
             using (general.NormalsShader.Use()) {
                 foreach (var block in surfaceModel.Blocks) {
                     if (block.Model != null || block.UntexturedModel != null) {
@@ -73,17 +78,20 @@ namespace SF3.Win.OpenGL.Renderers.MPD {
                     }
                 }
             }
+            GL.FrontFace(FrontFaceDirection.Ccw);
         }
 
         public void DrawSelection(
             GeneralResources general,
             MPD_SurfaceModelResources surfaceModel
         ) {
+            GL.FrontFace(FrontFaceDirection.Cw);
             using (general.SolidShader.Use()) {
                 foreach (var block in surfaceModel.Blocks)
                     if (block.SelectionModel != null)
                         block.SelectionModel.Draw(general.SolidShader);
             }
+            GL.FrontFace(FrontFaceDirection.Ccw);
         }
     }
 }

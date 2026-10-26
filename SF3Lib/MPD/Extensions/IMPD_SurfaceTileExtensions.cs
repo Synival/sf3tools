@@ -30,10 +30,10 @@ namespace SF3.MPD.Extensions {
             var x = tile.X;
             var y = tile.Y;
             return new VECTOR[] {
-                surface.GetVertex(x + 1, y + 1).Normal,
                 surface.GetVertex(x + 0, y + 1).Normal,
-                surface.GetVertex(x + 0, y + 0).Normal,
+                surface.GetVertex(x + 1, y + 1).Normal,
                 surface.GetVertex(x + 1, y + 0).Normal,
+                surface.GetVertex(x + 0, y + 0).Normal,
             };
         }
 

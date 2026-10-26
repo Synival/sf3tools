@@ -89,10 +89,10 @@ namespace SF3.Win.OpenGL.GLResources.Shared {
         ) {
             TextureFlipType ConvertFlipping(int flipVal) {
                 switch (flipVal) {
-                    case 0x00: return TextureFlipType.Horizontal;
-                    case 0x10: return TextureFlipType.NoFlip;
-                    case 0x20: return TextureFlipType.Both;
-                    case 0x30: return TextureFlipType.Vertical;
+                    case 0x00: return TextureFlipType.NoFlip;
+                    case 0x10: return TextureFlipType.Horizontal;
+                    case 0x20: return TextureFlipType.Vertical;
+                    case 0x30: return TextureFlipType.Both;
                     // Shouldn't ever happen.
                     default:   throw new InvalidOperationException();
                 }
@@ -127,7 +127,7 @@ namespace SF3.Win.OpenGL.GLResources.Shared {
                     // Get texture. Fetch animated textures if possible.
                     var textureId = attr.TextureNo;
 
-                    // Get texture flipping. Manually flip them horizontally to account for the weird thing where the X coordinates are reversed.
+                    // Get texture flipping.
                     flip = ConvertFlipping(attr.Dir & 0x0030);
 
                     // Apply semi-transparency for the appropriate draw mode.

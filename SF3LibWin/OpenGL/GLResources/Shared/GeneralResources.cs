@@ -30,10 +30,10 @@ namespace SF3.Win.OpenGL.GLResources.Shared {
 
             Models = [
                 (FullScreenQuad = new QuadModel([new Quad([
-                    new Vector3( 1.0f, -1.0f, 0.0f),
                     new Vector3(-1.0f, -1.0f, 0.0f),
-                    new Vector3(-1.0f,  1.0f, 0.0f),
+                    new Vector3( 1.0f, -1.0f, 0.0f),
                     new Vector3( 1.0f,  1.0f, 0.0f),
+                    new Vector3(-1.0f,  1.0f, 0.0f),
                 ])]))
             ];
         }

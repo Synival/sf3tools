@@ -2,14 +2,14 @@
 
 namespace CommonLib.Types {
     /// <summary>
-    /// Corners for quads, starting at 0 going counter-clockwise.
+    /// Corners for quads, starting at 0 going clockwise.
     /// This matches the order seen used in SGL textured quads.
     /// </summary>
     public enum CornerType {
-        TopRight    = 0,
-        TopLeft     = 1,
-        BottomLeft  = 2,
-        BottomRight = 3,
+        TopLeft     = 0,
+        TopRight    = 1,
+        BottomRight = 2,
+        BottomLeft  = 3,
     }
 
     public static class CornerTypeConsts {
@@ -36,10 +36,10 @@ namespace CommonLib.Types {
         public const int BottomUVY = 1;
 
         // X coordinate in OpenGL space in range (0..1) for vertices in CornerType order.
-        public const int Corner1X = RightX;
-        public const int Corner2X = LeftX;
-        public const int Corner3X = LeftX;
-        public const int Corner4X = RightX;
+        public const int Corner1X = LeftX;
+        public const int Corner2X = RightX;
+        public const int Corner3X = RightX;
+        public const int Corner4X = LeftX;
 
         // Y coordinate in OpenGL space in range (0..1) for front-facing vertices in CornerType order.
         public const int Corner1Y = TopY;
@@ -72,10 +72,10 @@ namespace CommonLib.Types {
         public const int Corner4DirZ = BottomZ * 2 - 1;
 
         // X coordinate in texture space in range (0..1) for vertices in CornerType order.
-        public const int Corner1UVX = RightUVX;
-        public const int Corner2UVX = LeftUVX;
-        public const int Corner3UVX = LeftUVX;
-        public const int Corner4UVX = RightUVX;
+        public const int Corner1UVX = LeftUVX;
+        public const int Corner2UVX = RightUVX;
+        public const int Corner3UVX = RightUVX;
+        public const int Corner4UVX = LeftUVX;
 
         // Y coordinate in texture space in range (0..1) for vertices in CornerType order.
         public const int Corner1UVY = TopUVY;
