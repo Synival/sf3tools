@@ -30,8 +30,8 @@ namespace CommonLib.Utils {
                 return new VECTOR(0, -1, 0);
 
             switch (calculationMethod) {
-                case POLYGON_NormalCalculationMethod.TopRightTriangle:
-                    return GetQuadTriangleNormal(vertices, CornerType.TopRight);
+                case POLYGON_NormalCalculationMethod.TopLeftTriangle:
+                    return GetQuadTriangleNormal(vertices, (CornerType) 0);
 
                 case POLYGON_NormalCalculationMethod.AdjacentTriangles:
                     return GetQuadTriangleNormal(vertices, corner);

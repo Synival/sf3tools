@@ -5,7 +5,7 @@ namespace CommonLib.Tests.SGL {
     [TestClass]
     public class POLYGONTests {
         const float c_minDelta = 0.00025f;
-        const POLYGON_NormalCalculationMethod c_calculationMethod = POLYGON_NormalCalculationMethod.TopRightTriangle;
+        const POLYGON_NormalCalculationMethod c_calculationMethod = POLYGON_NormalCalculationMethod.TopLeftTriangle;
 
         public void AreVectorsEqual(VECTOR lhs, VECTOR rhs, float delta = 0.00f, string? name = null) {
             var diff = lhs - rhs;
