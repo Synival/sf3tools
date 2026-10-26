@@ -11,26 +11,19 @@ namespace SF3.Win.Extensions {
         public static Vector3[] GetVector3Vertices(this IMPD_SurfaceTile tile) {
             const float xzOff = 16f;
 
-            const int corner1X = (Corner1X * 2) - 1;
-            const int corner2X = (Corner2X * 2) - 1;
-            const int corner3X = (Corner3X * 2) - 1;
-            const int corner4X = (Corner4X * 2) - 1;
-
-            const int corner1Z = (Corner1Z * 2) - 1;
-            const int corner2Z = (Corner2Z * 2) - 1;
-            const int corner3Z = (Corner3Z * 2) - 1;
-            const int corner4Z = (Corner4Z * 2) - 1;
-
             const float modelOffX = MPD_ModelResources.ModelOffsetX + xzOff;
             const float modelOffZ = MPD_ModelResources.ModelOffsetZ + xzOff;
 
             var heights = tile.GetVertexHeights().Select(x => x * 2.0f).ToArray();
 
+            var xBase = (     tile.X) * 32.0f + modelOffX;
+            var zBase = (63 - tile.Y) * 32.0f + modelOffZ;
+
             return [
-                ((tile.X * 32.0f + (xzOff * corner1X)) + modelOffX, heights[0], ((63 - tile.Y) * 32.0f + (xzOff * corner1Z)) + modelOffZ),
-                ((tile.X * 32.0f + (xzOff * corner2X)) + modelOffX, heights[1], ((63 - tile.Y) * 32.0f + (xzOff * corner2Z)) + modelOffZ),
-                ((tile.X * 32.0f + (xzOff * corner3X)) + modelOffX, heights[2], ((63 - tile.Y) * 32.0f + (xzOff * corner3Z)) + modelOffZ),
-                ((tile.X * 32.0f + (xzOff * corner4X)) + modelOffX, heights[3], ((63 - tile.Y) * 32.0f + (xzOff * corner4Z)) + modelOffZ),
+                (xBase + (xzOff * Corner1DirX), heights[0], zBase + (xzOff * Corner1DirZ)),
+                (xBase + (xzOff * Corner2DirX), heights[1], zBase + (xzOff * Corner2DirZ)),
+                (xBase + (xzOff * Corner3DirX), heights[2], zBase + (xzOff * Corner3DirZ)),
+                (xBase + (xzOff * Corner4DirX), heights[3], zBase + (xzOff * Corner4DirZ)),
             ];
         }
 

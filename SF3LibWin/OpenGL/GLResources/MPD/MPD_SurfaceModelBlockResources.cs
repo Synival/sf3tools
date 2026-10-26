@@ -111,10 +111,10 @@ namespace SF3.Win.OpenGL.GLResources.MPD {
                     const float ttHeight = 0.25f;
 
                     var terrainTypeData = new Vector2[4];
-                    terrainTypeData[(int) CornerType.TopRight]    = new Vector2(ttX + Corner1UVX * ttWidth, ttY + Corner1UVY * ttHeight);
-                    terrainTypeData[(int) CornerType.TopLeft]     = new Vector2(ttX + Corner2UVX * ttWidth, ttY + Corner2UVY * ttHeight);
-                    terrainTypeData[(int) CornerType.BottomLeft]  = new Vector2(ttX + Corner3UVX * ttWidth, ttY + Corner3UVY * ttHeight);
-                    terrainTypeData[(int) CornerType.BottomRight] = new Vector2(ttX + Corner4UVX * ttWidth, ttY + Corner4UVY * ttHeight);
+                    terrainTypeData[0] = new Vector2(ttX + Corner1UVX * ttWidth, ttY + Corner1UVY * ttHeight);
+                    terrainTypeData[1] = new Vector2(ttX + Corner2UVX * ttWidth, ttY + Corner2UVY * ttHeight);
+                    terrainTypeData[2] = new Vector2(ttX + Corner3UVX * ttWidth, ttY + Corner3UVY * ttHeight);
+                    terrainTypeData[3] = new Vector2(ttX + Corner4UVX * ttWidth, ttY + Corner4UVY * ttHeight);
                     var terrainTypeVboData = terrainTypeData.SelectMany(x => x.ToFloatArray()).ToArray().To2DArray(4, 2);
 
                     var eventId = (int) tile.EventID;
@@ -124,10 +124,10 @@ namespace SF3.Win.OpenGL.GLResources.MPD {
                     const float eidHeight = 0.0625f;
 
                     var eventIdData = new Vector2[4];
-                    eventIdData[(int) CornerType.TopRight]    = new Vector2(eidX + Corner1UVX * eidWidth, eidY + Corner1UVY * eidHeight);
-                    eventIdData[(int) CornerType.TopLeft]     = new Vector2(eidX + Corner2UVX * eidWidth, eidY + Corner2UVY * eidHeight);
-                    eventIdData[(int) CornerType.BottomLeft]  = new Vector2(eidX + Corner3UVX * eidWidth, eidY + Corner3UVY * eidHeight);
-                    eventIdData[(int) CornerType.BottomRight] = new Vector2(eidX + Corner4UVX * eidWidth, eidY + Corner4UVY * eidHeight);
+                    eventIdData[0] = new Vector2(eidX + Corner1UVX * eidWidth, eidY + Corner1UVY * eidHeight);
+                    eventIdData[1] = new Vector2(eidX + Corner2UVX * eidWidth, eidY + Corner2UVY * eidHeight);
+                    eventIdData[2] = new Vector2(eidX + Corner3UVX * eidWidth, eidY + Corner3UVY * eidHeight);
+                    eventIdData[3] = new Vector2(eidX + Corner4UVX * eidWidth, eidY + Corner4UVY * eidHeight);
                     var eventIdVboData = eventIdData.SelectMany(x => x.ToFloatArray()).ToArray().To2DArray(4, 2);
 
                     var vertices = tile.GetVector3Vertices();
