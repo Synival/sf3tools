@@ -16,13 +16,17 @@ namespace CommonLib.TexturePacker {
                 Texture  = texture;
                 TexSize  = (texture == null) ? 0 : texture.Width * texture.Height;
                 Rotation = DetermineRotation();
-                Flip     = (face.Attributes.HFlip ? TextureFlipType.Horizontal : TextureFlipType.NoFlip) |
-                           (face.Attributes.VFlip ? TextureFlipType.Vertical   : TextureFlipType.NoFlip);
+                Flip     = DetermineFlip();
             }
 
             private TextureRotateType DetermineRotation() {
                 var points = Face.VertexIndices.Select(x => Strategy.Model.Vertices[x]).ToArray();
                 return (TextureRotateType) ((4 - (int) PolygonUtils.GetClosestWorldOrientationForTexture(points)) % 4);
+            }
+
+            private TextureFlipType DetermineFlip() {
+                return (Face.Attributes.HFlip ? TextureFlipType.Horizontal : TextureFlipType.NoFlip) |
+                       (Face.Attributes.VFlip ? TextureFlipType.Vertical   : TextureFlipType.NoFlip);
             }
 
             public readonly ModelTexturePackerStrategy Strategy;
@@ -76,7 +80,7 @@ namespace CommonLib.TexturePacker {
                     _ = Strategy._rootNode.Add(new ModelTexturePackerNode(face.Face, tex,
                         new Rectangle(Strategy._rootNode.OuterRect.Right + padding, padding, w, h),
                         new Rectangle(Strategy._rootNode.OuterRect.Right, 0, w + padding * 2, h + padding * 2),
-                        face.Rotation, face.Flip
+                        face.Flip, face.Rotation
                     ));
                 }
                 _facesPlaced.Clear();

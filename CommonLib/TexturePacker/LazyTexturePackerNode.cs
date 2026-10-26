@@ -15,8 +15,9 @@ namespace CommonLib.TexturePacker {
         public Rectangle InnerRect { get; }
         public Rectangle OuterRect { get; }
 
+        public TextureFlipType PreFlip => TextureFlipType.NoFlip;
         public TextureRotateType Rotation => TextureRotateType.NoRotation;
-        public TextureFlipType Flip => TextureFlipType.NoFlip;
+        public TextureFlipType PostFlip => TextureFlipType.NoFlip;
         public IEnumerable<ITexturePackerNode> Children => new ITexturePackerNode[0];
     }
 }

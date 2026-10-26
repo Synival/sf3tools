@@ -8,8 +8,9 @@ namespace CommonLib.TexturePacker {
         IAnimatedTextureFrame Texture { get; }
         Rectangle InnerRect { get; }
         Rectangle OuterRect { get; }
+        TextureFlipType PreFlip { get; }
         TextureRotateType Rotation { get; }
-        TextureFlipType Flip { get; }
+        TextureFlipType PostFlip { get; }
 
         IEnumerable<ITexturePackerNode> Children { get; }
     }

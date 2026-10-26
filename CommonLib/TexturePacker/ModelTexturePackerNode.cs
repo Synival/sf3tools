@@ -7,13 +7,14 @@ using System.Linq;
 
 namespace CommonLib.TexturePacker {
     public class ModelTexturePackerNode : ITexturePackerNode {
-        public ModelTexturePackerNode(ISGL_ModelFace face, IAnimatedTextureFrame tex, Rectangle innerRect, Rectangle outerRect, TextureRotateType rotation, TextureFlipType flip) {
+        public ModelTexturePackerNode(ISGL_ModelFace face, IAnimatedTextureFrame tex, Rectangle innerRect, Rectangle outerRect, TextureFlipType flip, TextureRotateType rotation) {
             Face      = face;
             Texture   = tex;
             InnerRect = innerRect;
             OuterRect = outerRect;
             Rotation  = rotation;
-            Flip      = flip;
+            PreFlip   = flip;
+            PostFlip  = TextureFlipType.Horizontal; // This is just how the game is. I don't know.
 
             UpdateChildren();
         }
@@ -23,8 +24,9 @@ namespace CommonLib.TexturePacker {
         public Rectangle InnerRect { get; }
         public Rectangle OuterRect { get; }
 
+        public TextureFlipType PreFlip { get; }
         public TextureRotateType Rotation { get; }
-        public TextureFlipType Flip { get; }
+        public TextureFlipType PostFlip { get; }
 
         private Dictionary<ModelTexturePackerEdge, ModelTexturePackerNode> _childrenList = new Dictionary<ModelTexturePackerEdge, ModelTexturePackerNode>() {
             { ModelTexturePackerEdge.Top,    null },

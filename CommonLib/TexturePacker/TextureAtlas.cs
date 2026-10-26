@@ -193,32 +193,33 @@ namespace CommonLib.TexturePacker {
                     }
                 }
 
-                if (node.Flip != TextureFlipType.NoFlip) {
-                    var swapX = node.Flip == TextureFlipType.Horizontal || node.Flip == TextureFlipType.Both;
-                    var swapY = node.Flip == TextureFlipType.Vertical   || node.Flip == TextureFlipType.Both;
+                var dataWidth  = node.Texture.Width;
+                var dataHeight = node.Texture.Height;
 
-                    var w = node.Texture.Width;
-                    var h = node.Texture.Height;
+                void FlipData(TextureFlipType flip) {
+                    if (flip != TextureFlipType.NoFlip) {
+                        var swapX = (flip & TextureFlipType.Horizontal) != 0;
+                        var swapY = (flip & TextureFlipType.Vertical) != 0;
 
-                    var newImageData = new byte[imageData.Length];
-                    for (var y = 0; y < h; y++) {
-                        var inY = swapY ? (h - y - 1) : y;
-                        for (var x = 0; x < w; x++) {
-                            var inX = swapX ? (w - x - 1) : x;
-                            for (var c = 0; c < 4; c++)
-                                newImageData[((y * w) + x) * 4 + c] = imageData[((inY * w) + inX) * 4 + c];
+                        var newImageData = new byte[imageData.Length];
+                        for (var y = 0; y < dataHeight; y++) {
+                            var inY = swapY ? (dataHeight - y - 1) : y;
+                            for (var x = 0; x < dataWidth; x++) {
+                                var inX = swapX ? (dataWidth - x - 1) : x;
+                                for (var c = 0; c < 4; c++)
+                                    newImageData[((y * dataWidth) + x) * 4 + c] = imageData[((inY * dataWidth) + inX) * 4 + c];
+                            }
                         }
+                        imageData = newImageData;
                     }
-
-                    imageData = newImageData;
                 }
+
+                FlipData(node.PreFlip);
 
                 // Rotate the byte array clockwise if rotated.
                 // This does kind of a lazy method of rotating clockwise 'n' times to avoid branching. Is slow!
                 var rotations = node.Rotation.GetCWRotationCount();
                 if (rotations > 0) {
-                    var dataWidth  = node.Texture.Width;
-                    var dataHeight = node.Texture.Height;
                     for (var i = 0; i < rotations; i++) {
                         var newImageData = new byte[imageData.Length];
                         var posIn = 0;
@@ -236,6 +237,8 @@ namespace CommonLib.TexturePacker {
                         (dataWidth, dataHeight) = (dataHeight, dataWidth);
                     }
                 }
+
+                FlipData(node.PostFlip);
 
                 // Write to the texture atlas!
                 var bitmapToData = atlas.LockBits(new Rectangle(0, 0, atlas.Width, atlas.Height), ImageLockMode.WriteOnly, atlas.PixelFormat);

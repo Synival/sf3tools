@@ -64,8 +64,9 @@ namespace CommonLib.TexturePacker {
         public bool NeedsFinish => false;
 
         public IAnimatedTextureFrame Texture => null;
+        public TextureFlipType PreFlip => TextureFlipType.NoFlip;
         public TextureRotateType Rotation => TextureRotateType.NoRotation;
-        public TextureFlipType Flip => TextureFlipType.NoFlip;
+        public TextureFlipType PostFlip => TextureFlipType.NoFlip;
 
         public Rectangle InnerRect { get; private set; } = new Rectangle(0, 0, 0, 0);
         public Rectangle OuterRect { get; private set; } = new Rectangle(0, 0, 0, 0);
