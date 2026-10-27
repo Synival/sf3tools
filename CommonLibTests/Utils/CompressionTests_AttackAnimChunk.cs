@@ -2,7 +2,7 @@
 
 namespace CommonLib.Tests.Utils {
     [TestClass]
-    public class CompressionTests_Zigzag {
+    public class CompressionTests_AttackAnimChunk {
         private static readonly byte[] c_compressedData = [
             0x00, 0x00, 0x19, 0x36, 0x00, 0x00, 0x13, 0xe8,  0x00, 0x00, 0x59, 0xd0, 0xb3, 0x4f, 0x59, 0x90,
             0x00, 0x01, 0x66, 0x21, 0x83, 0x71, 0x73, 0x3d,  0xd7, 0x5b, 0x0e, 0x37, 0xb6, 0xa3, 0x26, 0x71,
@@ -1339,7 +1339,7 @@ namespace CommonLib.Tests.Utils {
         ];
 
         [TestMethod]
-        public void Decompress_WithSynbiosAttackAnimChunk_ReturnsExpectedData() {
+        public void DecompressAttackAnimChunk_WithSynbiosAttack_ReturnsExpectedData() {
             var results = Compression.DecompressAttackAnimChunk(c_compressedData);
             var resultBytes = results.ToBytes();
             Assert.IsTrue(Enumerable.SequenceEqual(resultBytes, c_decompressedData));
