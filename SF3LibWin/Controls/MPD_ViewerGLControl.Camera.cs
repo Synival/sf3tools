@@ -59,10 +59,10 @@ namespace SF3.Win.Controls {
 
             if (obj is SelectableTile tileObj) {
                 var tile = MPD_File.Surface.GetTile(tileObj.X, tileObj.Y);
-                var tileVertices = tile.GetVector3Vertices();
+                var tileVertices = tile.GetVertices();
                 target = new Vector3(
                     (tileObj.X + MPD_ModelResources.ModelOffsetX + 0.5f) * 32.0f,
-                    tileVertices.Select(x => x.Y).Average() * 32.0f,
+                    tileVertices.Select(x => x.Y.Float).Average() * 32.0f,
                     (63 - tileObj.Y + MPD_ModelResources.ModelOffsetZ + 0.5f) * 32.0f
                 );
             }

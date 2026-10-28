@@ -3,9 +3,9 @@ using System.Linq;
 using CommonLib;
 using CommonLib.Extensions;
 using CommonLib.Imaging;
-using CommonLib.Types;
 using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
+using SF3.MPD.Extensions;
 using SF3.MPD.Interfaces;
 using SF3.Types;
 using SF3.Win.Extensions;
@@ -86,7 +86,12 @@ namespace SF3.Win.OpenGL.GLResources.MPD {
                                 anim = tex.Animation ?? (mockAnim = new MockAnimatedTexture(texturesById[textureId]));
                     }
 
-                    var vertexNormals = tile.GetVector3Normals();
+                    // Get vertex positions and normals in OpenGL coordinates.
+                    var vertices = tile.GetVerticesCcw().ToOpenTKVector3s();
+                    var vertexNormals = tile.GetVertexNormalsCcw().ToOpenTKVector3s();
+
+                    // Invert flipping to account for conversion from Cw to Ccw winding (SGL to OpenGL).
+                    flip ^= TileTextureFlipType.Horizontal;
 
                     // Convert normals to normals understood by the shader (which doesn't make much sense, but it works...)
                     var normalVboData = vertexNormals.SelectMany(x => (x * new Vector3(1, -1, -1)).ToFloatArray()).ToArray().To2DArray(4, 3);
@@ -111,10 +116,10 @@ namespace SF3.Win.OpenGL.GLResources.MPD {
                     const float ttHeight = 0.25f;
 
                     var terrainTypeData = new Vector2[4];
-                    terrainTypeData[0] = new Vector2(ttX + Corner1UVX * ttWidth, ttY + Corner1UVY * ttHeight);
-                    terrainTypeData[1] = new Vector2(ttX + Corner2UVX * ttWidth, ttY + Corner2UVY * ttHeight);
-                    terrainTypeData[2] = new Vector2(ttX + Corner3UVX * ttWidth, ttY + Corner3UVY * ttHeight);
-                    terrainTypeData[3] = new Vector2(ttX + Corner4UVX * ttWidth, ttY + Corner4UVY * ttHeight);
+                    terrainTypeData[Corner1SwappedWindingIndex] = new Vector2(ttX + Corner1UVX * ttWidth, ttY + Corner1UVY * ttHeight);
+                    terrainTypeData[Corner2SwappedWindingIndex] = new Vector2(ttX + Corner2UVX * ttWidth, ttY + Corner2UVY * ttHeight);
+                    terrainTypeData[Corner3SwappedWindingIndex] = new Vector2(ttX + Corner3UVX * ttWidth, ttY + Corner3UVY * ttHeight);
+                    terrainTypeData[Corner4SwappedWindingIndex] = new Vector2(ttX + Corner4UVX * ttWidth, ttY + Corner4UVY * ttHeight);
                     var terrainTypeVboData = terrainTypeData.SelectMany(x => x.ToFloatArray()).ToArray().To2DArray(4, 2);
 
                     var eventId = (int) tile.EventID;
@@ -124,13 +129,11 @@ namespace SF3.Win.OpenGL.GLResources.MPD {
                     const float eidHeight = 0.0625f;
 
                     var eventIdData = new Vector2[4];
-                    eventIdData[0] = new Vector2(eidX + Corner1UVX * eidWidth, eidY + Corner1UVY * eidHeight);
-                    eventIdData[1] = new Vector2(eidX + Corner2UVX * eidWidth, eidY + Corner2UVY * eidHeight);
-                    eventIdData[2] = new Vector2(eidX + Corner3UVX * eidWidth, eidY + Corner3UVY * eidHeight);
-                    eventIdData[3] = new Vector2(eidX + Corner4UVX * eidWidth, eidY + Corner4UVY * eidHeight);
+                    eventIdData[Corner1SwappedWindingIndex] = new Vector2(eidX + Corner1UVX * eidWidth, eidY + Corner1UVY * eidHeight);
+                    eventIdData[Corner2SwappedWindingIndex] = new Vector2(eidX + Corner2UVX * eidWidth, eidY + Corner2UVY * eidHeight);
+                    eventIdData[Corner3SwappedWindingIndex] = new Vector2(eidX + Corner3UVX * eidWidth, eidY + Corner3UVY * eidHeight);
+                    eventIdData[Corner4SwappedWindingIndex] = new Vector2(eidX + Corner4UVX * eidWidth, eidY + Corner4UVY * eidHeight);
                     var eventIdVboData = eventIdData.SelectMany(x => x.ToFloatArray()).ToArray().To2DArray(4, 2);
-
-                    var vertices = tile.GetVector3Vertices();
 
                     void AddAttributes(Quad quad) {
                         quad.AddAttribute(new PolyAttribute(1, ActiveAttribType.FloatVec3, "normal", 4, normalVboData));

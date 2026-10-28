@@ -69,7 +69,7 @@ namespace SF3.Win.OpenGL.GLResources.MPD {
                             Textures.Add(texture = new Texture(tileTexture.CreateBitmapARGB8888()));
                     }
 
-                    quads.Add(new Quad(tile.GetVector3Vertices()));
+                    quads.Add(new Quad(tile.GetVerticesCcw().ToOpenTKVector3s()));
                 }
                 Models.Add(model = new QuadModel(quads.ToArray()));
             }
