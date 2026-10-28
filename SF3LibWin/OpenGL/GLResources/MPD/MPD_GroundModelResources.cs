@@ -71,7 +71,7 @@ namespace SF3.Win.OpenGL.GLResources.MPD {
             var uvOffsetX = (size - texTileWidth)  / -texTileWidth  / 2.0f;
             var uvOffsetY = (size - texTileHeight) / -texTileHeight / 2.0f;
 
-            var vertices = Enum.GetValues<CornerType>()
+            var vertices = CornerTypeConsts.AllCornersCcw
                 .Select(c => {
                     var x = c.GetDirectionX() * offsetXZ;
                     var z = c.GetDirectionZ() * offsetXZ;
@@ -83,7 +83,7 @@ namespace SF3.Win.OpenGL.GLResources.MPD {
                 })
                 .ToArray();
 
-            var uvCoordsVboData = Enum.GetValues<CornerType>()
+            var uvCoordsVboData = CornerTypeConsts.AllCornersCcw
                 .SelectMany(x => new float[] {
                     x.GetUVX() * uvWidth  + uvOffsetX,
                     x.GetUVY() * uvHeight + uvOffsetY

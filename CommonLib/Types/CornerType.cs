@@ -88,6 +88,26 @@ namespace CommonLib.Types {
         public const int Corner2SwappedWindingIndex = 0;
         public const int Corner3SwappedWindingIndex = 3;
         public const int Corner4SwappedWindingIndex = 2;
+
+        /// <summary>
+        /// All CornerType values in SGL winding order.
+        /// </summary>
+        public static readonly CornerType[] AllCorners = new CornerType[] {
+            CornerType.TopLeft,
+            CornerType.TopRight,
+            CornerType.BottomRight,
+            CornerType.BottomLeft,
+        };
+
+        /// <summary>
+        /// All CornerType values in OpenGL winding order (horizontal texture flipping required).
+        /// </summary>
+        public static readonly CornerType[] AllCornersCcw = new CornerType[] {
+            CornerType.TopRight,
+            CornerType.TopLeft,
+            CornerType.BottomLeft,
+            CornerType.BottomRight,
+        };
     }
 
     public static class CornerTypeExtensions {

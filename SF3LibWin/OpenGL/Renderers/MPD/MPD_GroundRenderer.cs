@@ -24,7 +24,6 @@ namespace SF3.Win.OpenGL.Renderers.MPD {
             if (groundModel?.Model == null)
                 return;
 
-            GL.FrontFace(FrontFaceDirection.Cw);
             GL.Disable(EnableCap.DepthTest);
             GL.DepthMask(false);
 
@@ -51,7 +50,6 @@ namespace SF3.Win.OpenGL.Renderers.MPD {
 
             GL.DepthMask(true);
             GL.Enable(EnableCap.DepthTest);
-            GL.FrontFace(FrontFaceDirection.Ccw);
         }
 
         public GradientRenderer GradientRenderer { get; }

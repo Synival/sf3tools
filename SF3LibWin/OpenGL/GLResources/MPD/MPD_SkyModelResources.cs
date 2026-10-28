@@ -1,4 +1,7 @@
-﻿using OpenTK.Graphics.OpenGL;
+﻿using System.Linq;
+using CommonLib.Extensions;
+using CommonLib.Types;
+using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 using SF3.MPD.Interfaces;
 using SF3.Win.Extensions;
@@ -18,19 +21,10 @@ namespace SF3.Win.OpenGL.GLResources.MPD {
             Texture = null;
         }
 
-        private static readonly Vector3[] c_skyCoords = [
-            new Vector3(Corner1DirX * 2, Corner1DirY * 2, 0),
-            new Vector3(Corner2DirX * 2, Corner2DirY * 2, 0),
-            new Vector3(Corner3DirX * 2, Corner3DirY * 2, 0),
-            new Vector3(Corner4DirX * 2, Corner4DirY * 2, 0),
-        ];
-
-        private static readonly float[,] c_skyUvCoords = new float[,] {
-            { Corner1UVX * 2, Corner1UVY * 2 },
-            { Corner2UVX * 2, Corner2UVY * 2 },
-            { Corner3UVX * 2, Corner3UVY * 2 },
-            { Corner4UVX * 2, Corner4UVY * 2 }
-        };
+        private static readonly Vector3[] c_skyCoords =
+            AllCornersCcw.Select(x => new Vector3(x.GetDirectionX() * 2, x.GetDirectionY() * 2, 0)).ToArray();
+        private static readonly float[,] c_skyUvCoords =
+            AllCornersCcw.SelectMany(x => new float[] { x.GetUVX() * 2, x.GetUVY() * 2 }).ToArray().To2DArray(4, 2);
 
         public void Update(IMPD mpdFile) {
             Reset();
