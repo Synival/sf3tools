@@ -38,6 +38,20 @@ namespace SF3.MPD.Extensions {
         }
 
         /// <summary>
+        /// Gets normal vectors for all corners of the tile in counter-clockwise order.
+        /// </summary>
+        /// <returns>A normal VECTOR for every corner of the tile.</returns>
+        public static VECTOR[] GetVertexNormalsCcw(this IMPD_SurfaceTile tile) {
+            var normals = tile.GetVertexNormals();
+            return new VECTOR[] {
+                normals[CornerTypeConsts.Corner1SwappedWindingIndex],
+                normals[CornerTypeConsts.Corner2SwappedWindingIndex],
+                normals[CornerTypeConsts.Corner3SwappedWindingIndex],
+                normals[CornerTypeConsts.Corner4SwappedWindingIndex],
+            };
+        }
+
+        /// <summary>
         /// Sets the normal vector of the tile for the specified corner.
         /// </summary>
         /// <param name="corner">The corner of the tile whose normal vector should be set.</param>

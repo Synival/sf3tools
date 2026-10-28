@@ -82,9 +82,18 @@ namespace CommonLib.Types {
         public const int Corner2UVY = TopUVY;
         public const int Corner3UVY = BottomUVY;
         public const int Corner4UVY = BottomUVY;
+
+        // Indices to use when converting between clockwise (SGL) and counter-clockwise (OpenGL) winding
+        public const int Corner1SwappedWindingIndex = 1;
+        public const int Corner2SwappedWindingIndex = 0;
+        public const int Corner3SwappedWindingIndex = 3;
+        public const int Corner4SwappedWindingIndex = 2;
     }
 
     public static class CornerTypeExtensions {
+        public static int GetSwappedWindingIndex(this CornerType type)
+            => ((int) type) ^ 1;
+
         public static bool IsLeftSide(this CornerType type) => (type == CornerType.TopLeft || type == CornerType.BottomLeft);
         public static bool IsTopSide(this CornerType type) => (type == CornerType.TopLeft || type == CornerType.TopRight);
 
