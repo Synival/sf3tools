@@ -1,130 +1,18 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.Linq;
 using CommonLib.Imaging;
 using CommonLib.SGL;
-using CommonLib.Types;
-using CommonLib.Utils;
 
 namespace CommonLib.TexturePacker {
     public class ModelTexturePackerStrategy : ITexturePackerStrategyImpl {
-        public class FaceNode {
-            public FaceNode(ModelTexturePackerStrategy strategy, ISGL_ModelFace face, IAnimatableTexture texture) {
-                Strategy = strategy;
-                Face     = face;
-                Texture  = texture;
-                TexSize  = (texture == null) ? 0 : texture.Width * texture.Height;
-                Rotation = DetermineRotation();
-                Flip     = DetermineFlip();
-            }
-
-            private TextureRotateType DetermineRotation() {
-                var points = Face.VertexIndices.Select(x => Strategy.Model.Vertices[x]).ToArray();
-                return (TextureRotateType) ((4 - (int) PolygonUtils.GetClosestWorldOrientationForSGLQuad(points)) % 4);
-            }
-
-            private TextureFlipType DetermineFlip() {
-                return (Face.Attributes.HFlip ? TextureFlipType.Horizontal : TextureFlipType.NoFlip) |
-                       (Face.Attributes.VFlip ? TextureFlipType.Vertical   : TextureFlipType.NoFlip);
-            }
-
-            public readonly ModelTexturePackerStrategy Strategy;
-            public readonly ISGL_ModelFace Face;
-            public readonly IAnimatableTexture Texture;
-            public readonly int TexSize;
-            public readonly TextureRotateType Rotation;
-            public readonly TextureFlipType Flip;
-
-            public int GetConnectionCount() {
-                // TODO: The actual thing
-                return 0;
-            }
-        }
-
-        private class Island {
-            public Island(ModelTexturePackerStrategy strategy, FaceNode startFace) {
-                Strategy = strategy;
-                MarkAsPlaced(startFace);
-            }
-
-            public FaceConnection[] GetConnectedFacesToPlace(bool ignoreNotPlaced) {
-                // TODO: The actual thing
-                return new FaceConnection[0];
-            }
-
-            public bool TryPlaceFaceInIdealSlot(FaceNode face) {
-                // TODO: The actual thing
-                MarkAsNotPlaced(face);
-                return true;
-            }
-
-            public bool ForcePlaceFace(FaceNode face) {
-                // TODO: The actual thing
-                MarkAsPlaced(face);
-                return true;
-            }
-
-            public void Commit() {
-                // TODO: The actual thing
-                const int padding = 1;
-
-                foreach (var face in _facesPlaced) {
-                    var tex = new MockAnimatedTextureFrame(face.Texture);
-
-                    // Rotate the node bounding boxes if 90 or 270 degrees.
-                    (var w, var h) = (tex.Width, tex.Height);
-                    if (((int) face.Rotation) % 2 == 1)
-                        (w, h) = (h, w);
-
-                    _ = Strategy._rootNode.Add(new ModelTexturePackerNode(face.Face, tex,
-                        new Rectangle(Strategy._rootNode.OuterRect.Right + padding, padding, w, h),
-                        new Rectangle(Strategy._rootNode.OuterRect.Right, 0, w + padding * 2, h + padding * 2),
-                        face.Flip, face.Rotation
-                    ));
-                }
-                _facesPlaced.Clear();
-                _facesNotPlaced.Clear();
-            }
-
-            private void MarkAsPlaced(FaceNode face) {
-                if (Strategy._facesToPlace.Remove(face) || _facesNotPlaced.Remove(face))
-                    _facesPlaced.Add(face);
-            }
-
-            private void MarkAsNotPlaced(FaceNode face) {
-                if (Strategy._facesToPlace.Remove(face) || _facesPlaced.Remove(face))
-                    _facesNotPlaced.Add(face);
-            }
-
-            public ModelTexturePackerStrategy Strategy { get; }
-
-            private List<FaceNode> _facesPlaced    = new List<FaceNode>();
-            private List<FaceNode> _facesNotPlaced = new List<FaceNode>();
-        };
-
-        private class FaceConnection {
-            public FaceConnection(FaceNode faceFrom, ModelTexturePackerEdge edge, FaceNode faceTo) {
-                FaceFrom = faceFrom;
-                Edge     = edge;
-                FaceTo   = faceTo;
-            }
-
-            public readonly FaceNode FaceFrom;
-            public readonly ModelTexturePackerEdge Edge;
-            public readonly FaceNode FaceTo;
-
-            public float GetEdgeConnectionScore() {
-                // TODO: The actual thing
-                return 1.0f;
-            }
-        }
-
         public ModelTexturePackerStrategy(ISGL_Model model, IReadOnlyDictionary<int, IAnimatableTexture> texCollection, int padding = 0) {
             if (model == null)
                 throw new ArgumentNullException(nameof(model));
             if (texCollection == null)
                 throw new ArgumentNullException(nameof(texCollection));
+
+            _internalResources = new ModelTexturePackerStrategyInternalResources();
 
             Model   = model;
             Padding = padding;
@@ -133,20 +21,20 @@ namespace CommonLib.TexturePacker {
                 Add(face);
 
             // TODO: wrong!
-            _rootNode = new LazyTexturePackerStrategy(Padding);
+            _internalResources.RootNode = new LazyTexturePackerStrategy(Padding);
             if (NeedsFinish)
                 Finish();
         }
 
-        private FaceNode[] GetFacesAndTextures(ISGL_Model model, IReadOnlyDictionary<int, IAnimatableTexture> texCollection) {
+        private ModelTexturePackerFaceNode[] GetFacesAndTextures(ISGL_Model model, IReadOnlyDictionary<int, IAnimatableTexture> texCollection) {
             return model.Faces
                 .Where(x => x.Attributes.UseTexture)
-                .Select(x => new FaceNode(this, face: x, texture: texCollection.TryGetValue(x.Attributes.TextureNo, out var tex) ? tex : null))
+                .Select(x => new ModelTexturePackerFaceNode(this, face: x, texture: texCollection.TryGetValue(x.Attributes.TextureNo, out var tex) ? tex : null))
                 .Where(x => x.Texture != null)
                 .ToArray();
         }
 
-        public bool NeedsFinish => _facesToPlace.Any();
+        public bool NeedsFinish => _internalResources.FacesToPlace.Any();
 
         public void Finish() {
             if (!NeedsFinish)
@@ -155,11 +43,11 @@ namespace CommonLib.TexturePacker {
             // Execute until all faces have been placed into one or more islands.
             while (true) {
                 // Find the largest unplaced quad globally to use as the seed for a new island
-                FaceNode startFace = GetBiggestFaceToPlace();
+                ModelTexturePackerFaceNode startFace = GetBiggestFaceToPlace();
                 if (startFace == null) 
                     break; // All faces have been successfully placed
 
-                Island island = new Island(this, startFace);
+                var island = new ModelTexturePackerIsland(_internalResources, startFace);
 
                 // Two-pass island growing strategy:
                 // Pass 1: Try placing faces only in their ideal structural locations
@@ -198,21 +86,19 @@ namespace CommonLib.TexturePacker {
             return;
         }
 
-        private FaceNode GetBiggestFaceToPlace()
-            => _facesToPlace.OrderByDescending(x => x.TexSize).FirstOrDefault();
+        private ModelTexturePackerFaceNode GetBiggestFaceToPlace()
+            => _internalResources.FacesToPlace.OrderByDescending(x => x.TexSize).FirstOrDefault();
 
         public ITexturePackerNode Add(IAnimatedTextureFrame tex)
             => throw new NotSupportedException("Can't add standalone texturess for " + nameof(ModelTexturePackerStrategy));
 
-        public void Add(FaceNode face)
-            => _facesToPlace.Add(face);
+        public void Add(ModelTexturePackerFaceNode face)
+            => _internalResources.FacesToPlace.Add(face);
 
-        // TODO: Wrong node type!
-        private LazyTexturePackerStrategy _rootNode = null;
-        private List<FaceNode> _facesToPlace = new List<FaceNode>();
+        private ModelTexturePackerStrategyInternalResources _internalResources;
 
         public ISGL_Model Model { get; }
         public int Padding { get; }
-        public ITexturePackerNode RootNode => _rootNode;
+        public ITexturePackerNode RootNode => _internalResources.RootNode;
     }
 }

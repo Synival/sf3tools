@@ -14,7 +14,9 @@ namespace CommonLib.TexturePacker {
             OuterRect = outerRect;
             Rotation  = rotation;
             PreFlip   = flip;
-            PostFlip  = TextureFlipType.Horizontal; // This is just how the game is. I don't know.
+
+            // This is to account for how SF3 models are naturally flipped by the time the are rendered, making all textures backward.
+            PostFlip  = TextureFlipType.Horizontal;
 
             UpdateChildren();
         }
