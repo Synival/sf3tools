@@ -32,7 +32,7 @@ namespace SF3.Win.OpenGL.GLResources.Shared {
         ) {
             Reset();
 
-            var corners = Enum.GetValues<CornerType>();
+            var corners = CornerTypeConsts.AllCornersCcw;
 
             var topY    = posTop * -2.0f + 1.0f;
             var bottomY = Math.Min(topY, posBottom * -2.0f + 1.0f);
