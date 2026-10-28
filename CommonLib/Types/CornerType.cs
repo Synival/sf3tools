@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 
 namespace CommonLib.Types {
     /// <summary>
@@ -92,22 +93,12 @@ namespace CommonLib.Types {
         /// <summary>
         /// All CornerType values in SGL winding order.
         /// </summary>
-        public static readonly CornerType[] AllCorners = new CornerType[] {
-            CornerType.TopLeft,
-            CornerType.TopRight,
-            CornerType.BottomRight,
-            CornerType.BottomLeft,
-        };
+        public static readonly CornerType[] AllCorners = (CornerType[]) Enum.GetValues(typeof(CornerType));
 
         /// <summary>
         /// All CornerType values in OpenGL winding order (horizontal texture flipping required).
         /// </summary>
-        public static readonly CornerType[] AllCornersCcw = new CornerType[] {
-            CornerType.TopRight,
-            CornerType.TopLeft,
-            CornerType.BottomLeft,
-            CornerType.BottomRight,
-        };
+        public static readonly CornerType[] AllCornersCcw = AllCorners.Select(x => (CornerType) x.GetSwappedWindingIndex()).ToArray();
     }
 
     public static class CornerTypeExtensions {

@@ -306,7 +306,7 @@ namespace SF3.Models.Files.MPD {
 
             var errors = new List<string>();
             var flags = Flags;
-            var corners = (CornerType[]) Enum.GetValues(typeof(CornerType));
+            var corners = CornerTypeConsts.AllCorners;
 
             foreach (var tile in Surface.GetAllTiles()) {
                 if (tile is SurfaceTile fileTile) {

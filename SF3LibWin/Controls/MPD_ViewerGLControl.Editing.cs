@@ -297,7 +297,7 @@ namespace SF3.Win.Controls {
             for (int x2 = Math.Max(0, x - nearbyRange); x2 <= Math.Min(63, x + nearbyRange); x2++) {
                 for (int y2 = Math.Max(0, y - nearbyRange); y2 <= Math.Min(63, y + nearbyRange); y2++) {
                     var affectedTile = MPD_File.Surface.GetTile(x2, y2);
-                    foreach (var corner in Enum.GetValues<CornerType>()) {
+                    foreach (var corner in CornerTypeConsts.AllCorners) {
                         var vx = x2 + corner.GetVertexOffsetX();
                         var vy = y2 + corner.GetVertexOffsetY();
 

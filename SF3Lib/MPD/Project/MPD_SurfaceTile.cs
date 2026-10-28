@@ -36,7 +36,7 @@ namespace SF3.MPD.Project {
             if (heights != null && heights.Length == 4)
                 _vertexHeights = (byte[]) (heights.Clone());
 
-            var allCorners = (CornerType[]) Enum.GetValues(typeof(CornerType));
+            var allCorners = CornerTypeConsts.AllCorners;
 
             for (int c = 0; c < 4; ++c)
                 _sharedTileLocations[c] = GetSharedTilesAtCorner(X, Y, (CornerType) c);

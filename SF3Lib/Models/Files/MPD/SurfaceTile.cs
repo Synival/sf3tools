@@ -117,7 +117,7 @@ namespace SF3.Models.Files.MPD {
 
                 rowCorners.SetHeight(tile.X, stl.Corner, value);
 
-                var avg = ((CornerType[]) Enum.GetValues(typeof(CornerType))).Select(x => (int) rowCorners.GetHeight(tile.X, x)).Average();
+                var avg = CornerTypeConsts.AllCorners.Select(x => (int) rowCorners.GetHeight(tile.X, x)).Average();
                 rowCenter.SetHeight(tile.X, (byte) avg);
 
                 tilesModified.Add(tile);
@@ -141,7 +141,7 @@ namespace SF3.Models.Files.MPD {
         public void SetVertexHeights(byte[] values) {
             var tilesModified = new HashSet<SurfaceTile>();
 
-            foreach (var corner in (CornerType[]) Enum.GetValues(typeof(CornerType))) {
+            foreach (var corner in CornerTypeConsts.AllCorners) {
                 SetVertexHeight(corner, values[(int) corner], out var tilesModifiedHere);
                 foreach (var t in tilesModifiedHere)
                     tilesModified.Add(t);

@@ -90,7 +90,7 @@ namespace SF3.MPD.Extensions {
             tile.IsFlat = false;
 
             // Steal heights from now-shared vertices.
-            var allCorners = (CornerType[]) Enum.GetValues(typeof(CornerType));
+            var allCorners = CornerTypeConsts.AllCorners;
             var allSharedHeights = allCorners.Select(x => tile.GetSharedVerticesAtCorner(x)).ToArray();
 
             var newVertexHeights = new byte[4];

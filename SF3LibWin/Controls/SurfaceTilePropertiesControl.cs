@@ -186,7 +186,7 @@ namespace SF3.Win.Controls {
             // TODO: support multiple selection!
             var eo = EditingObjects[0];
 
-            foreach (var corner in Enum.GetValues<CornerType>()) {
+            foreach (var corner in CornerTypeConsts.AllCorners) {
                 var height = eo.GetVertexHeight(corner);
                 _nudVertexHeights[corner].Value = (decimal) height;
             }
@@ -195,8 +195,7 @@ namespace SF3.Win.Controls {
 
         private void UpdateVertexHeightsEnabled() {
             var isFlat = cbModelTileIsFlat.Checked;
-            var corners = (CornerType[]) Enum.GetValues(typeof(CornerType));
-            foreach (var corner in corners)
+            foreach (var corner in CornerTypeConsts.AllCorners)
                 _nudVertexHeights[corner].Enabled = !isFlat;
         }
 

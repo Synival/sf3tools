@@ -3,6 +3,7 @@ using System.Linq;
 using CommonLib;
 using CommonLib.Extensions;
 using CommonLib.Imaging;
+using CommonLib.Types;
 using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 using SF3.MPD.Extensions;
@@ -93,7 +94,7 @@ namespace SF3.Win.OpenGL.GLResources.MPD {
                     // Invert flipping to account for conversion from Cw to Ccw winding (SGL to OpenGL).
                     flip ^= TileTextureFlipType.Horizontal;
 
-                    // Convert normals to normals understood by the shader (which doesn't make much sense, but it works...)
+                    // Convert normals to OpenGL space (swap Y, swap Z).
                     var normalVboData = vertexNormals.SelectMany(x => (x * new Vector3(1, -1, -1)).ToFloatArray()).ToArray().To2DArray(4, 3);
 
                     // This simulates a bug where normal vector X and Z components >= 0.50 or < -0.50 flip sides, likely
@@ -109,36 +110,30 @@ namespace SF3.Win.OpenGL.GLResources.MPD {
                         }
                     }
 
+                    // Calculate UV coordinates for the terrain display.
                     var terrainType = (int) tile.TerrainType;
                     var ttX = terrainType % 4 / 4.0f;
                     var ttY = terrainType / 4 / 4.0f;
                     const float ttWidth = 0.25f;
                     const float ttHeight = 0.25f;
 
-                    var terrainTypeData = new Vector2[4];
-                    terrainTypeData[Corner1SwappedWindingIndex] = new Vector2(ttX + Corner1UVX * ttWidth, ttY + Corner1UVY * ttHeight);
-                    terrainTypeData[Corner2SwappedWindingIndex] = new Vector2(ttX + Corner2UVX * ttWidth, ttY + Corner2UVY * ttHeight);
-                    terrainTypeData[Corner3SwappedWindingIndex] = new Vector2(ttX + Corner3UVX * ttWidth, ttY + Corner3UVY * ttHeight);
-                    terrainTypeData[Corner4SwappedWindingIndex] = new Vector2(ttX + Corner4UVX * ttWidth, ttY + Corner4UVY * ttHeight);
-                    var terrainTypeVboData = terrainTypeData.SelectMany(x => x.ToFloatArray()).ToArray().To2DArray(4, 2);
+                    var terrainTypeUVs = AllCornersCcw.Select(x => new Vector2(ttX + x.GetUVX() * ttWidth, ttY + x.GetUVY() * ttHeight)).ToArray();
+                    var terrainTypeUVsVboData = terrainTypeUVs.SelectMany(x => x.ToFloatArray()).ToArray().To2DArray(4, 2);
 
+                    // Calculate UV coordinates for the event display.
                     var eventId = (int) tile.EventID;
                     var eidX = eventId % 16 / 16.0f;
                     var eidY = eventId / 16 / 16.0f;
                     const float eidWidth = 0.0625f;
                     const float eidHeight = 0.0625f;
 
-                    var eventIdData = new Vector2[4];
-                    eventIdData[Corner1SwappedWindingIndex] = new Vector2(eidX + Corner1UVX * eidWidth, eidY + Corner1UVY * eidHeight);
-                    eventIdData[Corner2SwappedWindingIndex] = new Vector2(eidX + Corner2UVX * eidWidth, eidY + Corner2UVY * eidHeight);
-                    eventIdData[Corner3SwappedWindingIndex] = new Vector2(eidX + Corner3UVX * eidWidth, eidY + Corner3UVY * eidHeight);
-                    eventIdData[Corner4SwappedWindingIndex] = new Vector2(eidX + Corner4UVX * eidWidth, eidY + Corner4UVY * eidHeight);
-                    var eventIdVboData = eventIdData.SelectMany(x => x.ToFloatArray()).ToArray().To2DArray(4, 2);
+                    var eventIdUVs = AllCornersCcw.Select(x => new Vector2(eidX + x.GetUVX() * eidWidth, eidY + x.GetUVY() * eidHeight)).ToArray();
+                    var eventIdUVsVboData = eventIdUVs.SelectMany(x => x.ToFloatArray()).ToArray().To2DArray(4, 2);
 
                     void AddAttributes(Quad quad) {
                         quad.AddAttribute(new PolyAttribute(1, ActiveAttribType.FloatVec3, "normal", 4, normalVboData));
-                        quad.AddAttribute(new PolyAttribute(1, ActiveAttribType.FloatVec2, terrainTypeTexInfo.TexCoordName, 4, terrainTypeVboData));
-                        quad.AddAttribute(new PolyAttribute(1, ActiveAttribType.FloatVec2, eventIdTexInfo.TexCoordName, 4, eventIdVboData));
+                        quad.AddAttribute(new PolyAttribute(1, ActiveAttribType.FloatVec2, terrainTypeTexInfo.TexCoordName, 4, terrainTypeUVsVboData));
+                        quad.AddAttribute(new PolyAttribute(1, ActiveAttribType.FloatVec2, eventIdTexInfo.TexCoordName, 4, eventIdUVsVboData));
                         quad.AddAttribute(new PolyAttribute(1, ActiveAttribType.Float, "applyLighting", 4, _applyLightingVboData));
                     }
 

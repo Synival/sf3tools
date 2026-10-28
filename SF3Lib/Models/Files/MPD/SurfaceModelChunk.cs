@@ -81,7 +81,7 @@ namespace SF3.Models.Files.MPD {
         public void UpdateVertexNormals(int tileX, int tileY, IMPD_Surface surface) {
             if (surface == null)
                 return;
-            foreach (var c in (CornerType[]) Enum.GetValues(typeof(CornerType)))
+            foreach (var c in CornerTypeConsts.AllCorners)
                 UpdateVertexNormal(tileX, tileY, c, surface);
         }
 

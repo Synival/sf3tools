@@ -64,7 +64,7 @@ namespace CommonLib.Utils {
                 case POLYGON_NormalCalculationMethod.AverageOfAllTriangles:
                 case POLYGON_NormalCalculationMethod.MostExtremeVerticalTriangle:
                 case POLYGON_NormalCalculationMethod.WeightedVerticalTriangles:
-                    var vertexNormals = ((CornerType[]) Enum.GetValues(typeof(CornerType)))
+                    var vertexNormals = CornerTypeConsts.AllCorners
                         .Select(c => GetQuadTriangleNormal(vertices, c)).ToArray();
 
                     switch (calculationMethod) {
