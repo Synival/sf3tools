@@ -98,12 +98,12 @@ namespace CommonLib.Types {
         /// <summary>
         /// All CornerType values in OpenGL winding order (horizontal texture flipping required).
         /// </summary>
-        public static readonly CornerType[] AllCornersCcw = AllCorners.Select(x => (CornerType) x.GetSwappedWindingIndex()).ToArray();
+        public static readonly CornerType[] AllCornersCcw = AllCorners.Select(x => x.GetSwappedWinding()).ToArray();
     }
 
     public static class CornerTypeExtensions {
-        public static int GetSwappedWindingIndex(this CornerType type)
-            => ((int) type) ^ 1;
+        public static CornerType GetSwappedWinding(this CornerType type)
+            => (CornerType) (((int) type) ^ 1);
 
         public static bool IsLeftSide(this CornerType type) => (type == CornerType.TopLeft || type == CornerType.BottomLeft);
         public static bool IsTopSide(this CornerType type) => (type == CornerType.TopLeft || type == CornerType.TopRight);

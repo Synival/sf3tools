@@ -10,20 +10,14 @@ namespace CommonLib.SGL {
             Vertices = vertices;
         }
 
-        public VECTOR GetCornerNormal(CornerType corner) {
-            // Swap order of 'corner' to match what's seen on surface meshes (BottomRight going clockwise).
-            int vertex = (4 - (int) corner) % 4;
-            return GetVertexNormal(vertex);
-        }
+        public VECTOR GetCornerNormal(CornerType corner)
+            => GetVertexNormal((int) corner);
 
         public VECTOR GetVertexNormal(int vertex)
             => VectorUtils.GetQuadTriangleNormal(Vertices, vertex);
 
-        public VECTOR GetMeshNormalComponent(CornerType corner, POLYGON_NormalCalculationMethod calculationMethod = POLYGON_NormalCalculationMethod.NewellsMethod) {
-            // Swap order of 'corner' to match what's seen on surface meshes (BottomRight going clockwise).
-            corner = (CornerType) ((4 - (int) corner) % 4);
-            return VectorUtils.GetQuadNormal(Vertices, corner, calculationMethod);
-        }
+        public VECTOR GetNormal(CornerType corner, POLYGON_NormalCalculationMethod calculationMethod = POLYGON_NormalCalculationMethod.NewellsMethod)
+            => VectorUtils.GetQuadNormal(Vertices, corner, calculationMethod);
 
         public VECTOR[] Vertices { get; }
     }

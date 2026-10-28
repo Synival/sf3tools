@@ -7,8 +7,8 @@ namespace CommonLib.Utils {
     public static class VectorUtils {
         public static VECTOR GetTriangleNormal(VECTOR[] Vertices) {
             return VECTOR.Cross(
-                Vertices[0] - Vertices[1],
-                Vertices[2] - Vertices[1]
+                Vertices[2] - Vertices[0],
+                Vertices[1] - Vertices[0]
             ).Normalized();
         }
 
@@ -17,35 +17,43 @@ namespace CommonLib.Utils {
 
         public static VECTOR GetQuadTriangleNormal(VECTOR[] vertices, int vertex) {
             return GetTriangleNormal(new VECTOR[] {
+                vertices[(vertex + 3) % 4],
                 vertices[(vertex + 0) % 4],
-                vertices[(vertex + 2) % 4],
-                vertices[(vertex + 3) % 4]
+                vertices[(vertex + 1) % 4]
             });
         }
 
         public static VECTOR GetQuadNormal(VECTOR[] vertices, CornerType corner, POLYGON_NormalCalculationMethod calculationMethod = POLYGON_NormalCalculationMethod.NewellsMethod) {
-            // Shortcut for very common flat polygons.
+            // Quicker math for common flat polygons.
             var height = vertices[0].Y;
-            if (vertices[1].Y == height && vertices[2].Y == height && vertices[3].Y == height)
-                return new VECTOR(0, -1, 0);
+            if (vertices[1].Y == height && vertices[2].Y == height && vertices[3].Y == height) {
+                // Vector is either up or down depending on the winding order. Determine that with this handy calculation.
+                float sum = 0;
+                for (int i = 0; i < 4; i++) {
+                    var current = vertices[i];
+                    var next = vertices[(i + 1) % 4];
+                    sum += (current.X.Float * next.Z.Float) - (next.X.Float * current.Z.Float);
+                }
+                return sum >= 0 ? new VECTOR(0, 1, 0) : new VECTOR(0, -1, 0);
+            }
 
             switch (calculationMethod) {
-                case POLYGON_NormalCalculationMethod.TopLeftTriangle:
-                    return GetQuadTriangleNormal(vertices, (CornerType) 0);
+                case POLYGON_NormalCalculationMethod.TopRightTriangle:
+                    return GetQuadTriangleNormal(vertices, CornerType.TopRight);
 
                 case POLYGON_NormalCalculationMethod.AdjacentTriangles:
                     return GetQuadTriangleNormal(vertices, corner);
 
                 case POLYGON_NormalCalculationMethod.OppositeEdgeAverage: {
-                    VECTOR blToBr   = vertices[0] - vertices[1];
-                    VECTOR ulToUr   = vertices[3] - vertices[2];
-                    VECTOR avgRight = (blToBr + ulToUr) * 0.5f;
+                    VECTOR tlToTr   = vertices[1] - vertices[0];
+                    VECTOR blToBr   = vertices[2] - vertices[3];
+                    VECTOR avgRight = (tlToTr + blToBr) * 0.5f;
 
-                    VECTOR brToUr   = vertices[3] - vertices[0];
-                    VECTOR blToUl   = vertices[2] - vertices[1];
-                    VECTOR avgBack  = (brToUr + blToUl) * 0.5f;
+                    VECTOR tlToBl   = vertices[3] - vertices[0];
+                    VECTOR trToBr   = vertices[2] - vertices[1];
+                    VECTOR avgDown  = (tlToBl + trToBr) * 0.5f;
 
-                    return VECTOR.Cross(avgRight, avgBack).Normalized();
+                    return VECTOR.Cross(avgDown, avgRight).Normalized();
                 }
 
                 case POLYGON_NormalCalculationMethod.NewellsMethod: {

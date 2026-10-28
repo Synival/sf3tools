@@ -59,16 +59,15 @@ namespace SF3.MPD.Extensions {
                 if (!heights[vx, vy].HasValue || !heights[vx + 1, vy].HasValue || !heights[vx, vy + 1].HasValue || !heights[vx + 1, vy + 1].HasValue)
                     return;
 
-                // Normal calculation methods requie a quad starting from the bottom-right corner in clockwise order.
-                // Heights are stored with higher values being higher, but SF3's 3D space is the opposite, so flip the height.
-                var quad = new POLYGON(new VECTOR[] {
-                    new VECTOR(1, heights[vx + 1, vy + 0].Value * -quadHeightFactor, 0),
-                    new VECTOR(0, heights[vx + 0, vy + 0].Value * -quadHeightFactor, 0),
+                // Heights are stored with higher values being higher in 3D space, which is backwards for SGL, so flip the height.
+                var poly = new POLYGON(new VECTOR[] {
                     new VECTOR(0, heights[vx + 0, vy + 1].Value * -quadHeightFactor, 1),
                     new VECTOR(1, heights[vx + 1, vy + 1].Value * -quadHeightFactor, 1),
+                    new VECTOR(1, heights[vx + 1, vy + 0].Value * -quadHeightFactor, 0),
+                    new VECTOR(0, heights[vx + 0, vy + 0].Value * -quadHeightFactor, 0),
                 });
 
-                sumNormals.Add(quad.GetMeshNormalComponent(corner, settings.CalculationMethod));
+                sumNormals.Add(poly.GetNormal(corner, settings.CalculationMethod));
             }
 
             // Gather a list of all quad normals to use for averaging the vertex normal.

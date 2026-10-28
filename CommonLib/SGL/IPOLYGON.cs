@@ -24,7 +24,7 @@ namespace CommonLib.SGL {
         /// <param name="vertexCorner">The corner of this quad that matches the vertex whose normals need calculation.</param>
         /// <param name="calculationMethod">The formula used for calculating this component.</param>
         /// <returns>A normalized vector representing a normal.</returns>
-        VECTOR GetMeshNormalComponent(CornerType vertexCorner, POLYGON_NormalCalculationMethod calculationMethod);
+        VECTOR GetNormal(CornerType vertexCorner, POLYGON_NormalCalculationMethod calculationMethod);
 
         /// <summary>
         /// The four vertices of the quad.

@@ -96,7 +96,7 @@ namespace SF3.Win.App {
         /// <returns>A new NormalCalculationSettings instance.</returns>
         public NormalCalculationSettings MakeNormalCalculationSettings() {
             return new NormalCalculationSettings(
-                UseImprovedNormalCalculations ? POLYGON_NormalCalculationMethod.NewellsMethod : POLYGON_NormalCalculationMethod.TopLeftTriangle,
+                UseImprovedNormalCalculations ? POLYGON_NormalCalculationMethod.NewellsMethod : POLYGON_NormalCalculationMethod.TopRightTriangle,
                 UseVanillaHalfHeightForSurfaceNormalCalculations,
                 FixSurfaceMapTileNormalOverflowUnderflowErrors,
                 IgnoreBlankTilesForSurfaceNormalCalculations
