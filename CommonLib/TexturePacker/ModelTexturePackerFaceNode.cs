@@ -22,7 +22,7 @@ namespace CommonLib.TexturePacker {
 
         private TextureFlipType DetermineFlip() {
             return (Face.Attributes.HFlip ? TextureFlipType.Horizontal : TextureFlipType.NoFlip) |
-                    (Face.Attributes.VFlip ? TextureFlipType.Vertical   : TextureFlipType.NoFlip);
+                   (Face.Attributes.VFlip ? TextureFlipType.Vertical   : TextureFlipType.NoFlip);
         }
 
         public readonly ModelTexturePackerStrategy Strategy;
