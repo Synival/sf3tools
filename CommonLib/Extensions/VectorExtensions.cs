@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+﻿using System.Linq;
+using System.Numerics;
 using CommonLib.SGL;
 
 namespace CommonLib.Extensions {
@@ -14,6 +15,8 @@ namespace CommonLib.Extensions {
 
         public static VECTOR ToVECTOR(this Vector3 vec)
             => new VECTOR(vec.X, vec.Y, vec.Z);
+        public static VECTOR[] ToVECTORs(this Vector3[] vecs)
+            => vecs.Select(v => new VECTOR(v.X, v.Y, v.Z)).ToArray();
 
         public static Vector3 ToSwappedYZ(this Vector3 vec)
             => new Vector3(vec.X, -vec.Y, -vec.Z);

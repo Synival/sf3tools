@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Numerics;
 using CommonLib.SGL;
 
@@ -151,9 +152,13 @@ namespace CommonLib.Extensions {
 
         public static Vector3 ToNumericsVector3(this VECTOR vec)
             => new Vector3(vec.X.Float, vec.Y.Float, vec.Z.Float);
+        public static Vector3[] ToNumericsVector3s(this VECTOR[] vecs)
+            => vecs.Select(v => new Vector3(v.X.Float, v.Y.Float, v.Z.Float)).ToArray();
 
         public static Vector4 ToNumericsVector4(this VECTOR vec)
             => new Vector4(vec.X.Float, vec.Y.Float, vec.Z.Float, 1);
+        public static Vector4[] ToNumericsVector4s(this VECTOR[] vecs)
+            => vecs.Select(v => new Vector4(v.X.Float, v.Y.Float, v.Z.Float, 1)).ToArray();
 
         public static VECTOR ToSwappedYZ(this VECTOR vec)
             => new VECTOR(vec.X, -vec.Y, -vec.Z);
