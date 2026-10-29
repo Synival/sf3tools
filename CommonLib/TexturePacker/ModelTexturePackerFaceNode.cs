@@ -15,6 +15,9 @@ namespace CommonLib.TexturePacker {
             Flip     = DetermineFlip();
         }
 
+        public override string ToString()
+            => $"{string.Join(", ", Face.VertexIndices)}";
+
         private TextureRotateType DetermineRotation() {
             var points = Face.VertexIndices.Select(x => Strategy.Model.Vertices[x]).ToArray();
             return (TextureRotateType) ((4 - (int) PolygonUtils.GetClosestWorldOrientationForSGLQuad(points)) % 4);
