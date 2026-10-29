@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using CommonLib.SGL;
 using CommonLib.Types;
 
@@ -15,6 +16,11 @@ namespace CommonLib.Utils {
             => GetClosestWorldOrientationForGLQuad(vertices.Select(x => new VECTOR(x.X, -x.Y, -x.Z)).ToArray());
 
         public static TextureRotateType GetClosestWorldOrientationForGLQuad(VECTOR[] vertices) {
+            if (vertices == null)
+                throw new ArgumentNullException(nameof(vertices));
+            if (vertices.Length != 4)
+                throw new ArgumentException($"{nameof(vertices)} must have 4 vertices");
+
             // Get the normalized "up" vector from the quad's left and right sides.
             VECTOR upSide1 = vertices[1] - vertices[2];
             VECTOR upSide2 = vertices[0] - vertices[3];
@@ -54,6 +60,76 @@ namespace CommonLib.Utils {
             }
 
             return facing;
+        }
+
+        /// <summary>
+        /// Determines the edge of a 4-vertex polygon given two vertices of an edge, if it exists.
+        /// Edge must be in the same winding order to be found.
+        /// Polygon orientation is applied (i.e, the right edge vertices of a 90-CW polygon will return EdgeType.Bottom).
+        /// </summary>
+        /// <param name="vertexIdxs">Indices of the polygon. Must be an array of 4.</param>
+        /// <param name="findVtxs">Indices of the edge to find. Must be an array of 2.</param>
+        /// <param name="polyOrientation">Orientation of the polygon to apply.</param>
+        /// <returns>An EdgeType if the vertices were found, otherwise 'null'.</returns>
+        public static EdgeType? FindEdgeForGLQuad(int[] vertexIdxs, int[] findVtxs, TextureRotateType polyOrientation) {
+            if (findVtxs == null)
+                throw new ArgumentNullException(nameof(findVtxs));
+            if (findVtxs.Length != 2)
+                throw new ArgumentException($"{nameof(findVtxs)} must have 2 vertex indicies");
+            return FindEdgeForGLQuad(vertexIdxs, findVtxs[0], findVtxs[1], polyOrientation);
+        }
+
+        /// <summary>
+        /// Determines the edge of a 4-vertex polygon given two vertices of an edge, if it exists.
+        /// Edge must be in the same winding order to be found.
+        /// Polygon orientation is applied (i.e, the right edge vertices of a 90-CW polygon will return EdgeType.Bottom).
+        /// </summary>
+        /// <param name="vertexIdxs">Indices of the polygon. Must be an array of 4.</param>
+        /// <param name="findVtx1">First vertex of the edge to find.</param>
+        /// <param name="findVtx2">Second vertex of the edge to find.</param>
+        /// <param name="polyOrientation">Orientation of the polygon to apply.</param>
+        /// <returns>An EdgeType if the vertices were found, otherwise 'null'.</returns>
+        public static EdgeType? FindEdgeForGLQuad(int[] vertexIdxs, int findVtx1, int findVtx2, TextureRotateType polyOrientation) {
+            var edgeType = FindEdgeForGLQuad(vertexIdxs, findVtx1, findVtx2);
+            return edgeType.HasValue
+                ? (EdgeType?) (((int) edgeType.Value + (int) polyOrientation) % 4)
+                : null;
+        }
+
+        /// <summary>
+        /// Determines the edge of a 4-vertex polygon given two vertices of an edge, if it exists.
+        /// Edge must be in the same winding order to be found.
+        /// </summary>
+        /// <param name="vertexIdxs">Indices of the polygon. Must be an array of 4.</param>
+        /// <param name="findVtxs">Indices of the edge to find. Must be an array of 2.</param>
+        /// <returns>An EdgeType if the vertices were found, otherwise 'null'.</returns>
+        public static EdgeType? FindEdgeForGLQuad(int[] vertexIdxs, int[] findVtxs) {
+            if (findVtxs == null)
+                throw new ArgumentNullException(nameof(findVtxs));
+            if (findVtxs.Length != 2)
+                throw new ArgumentException($"{nameof(findVtxs)} must have 2 vertex indicies");
+            return FindEdgeForGLQuad(vertexIdxs, findVtxs[0], findVtxs[1]);
+        }
+
+        /// <summary>
+        /// Determines the edge of a 4-vertex polygon given two vertices of an edge, if it exists.
+        /// Edge must be in the same winding order to be found.
+        /// </summary>
+        /// <param name="vertexIdxs">Indices of the polygon. Must be an array of 4.</param>
+        /// <param name="findVtx1">First vertex of the edge to find.</param>
+        /// <param name="findVtx2">Second vertex of the edge to find.</param>
+        /// <returns>An EdgeType if the vertices were found, otherwise 'null'.</returns>
+        public static EdgeType? FindEdgeForGLQuad(int[] vertexIdxs, int findVtx1, int findVtx2) {
+            if (vertexIdxs == null)
+                throw new ArgumentNullException(nameof(vertexIdxs));
+            if (vertexIdxs.Length != 4)
+                throw new ArgumentException($"{nameof(vertexIdxs)} must have 4 vertex indicies");
+
+            for (int i = 0; i < 4; i++)
+                if (vertexIdxs[i] == findVtx1 && vertexIdxs[(i + 1) % 4] == findVtx2)
+                    return (EdgeType) i;
+
+            return null;
         }
     }
 }

@@ -30,11 +30,11 @@ namespace CommonLib.TexturePacker {
         public TextureRotateType Rotation { get; }
         public TextureFlipType PostFlip { get; }
 
-        private Dictionary<ModelTexturePackerEdgeType, ModelTexturePackerNode> _childrenList = new Dictionary<ModelTexturePackerEdgeType, ModelTexturePackerNode>() {
-            { ModelTexturePackerEdgeType.Top,    null },
-            { ModelTexturePackerEdgeType.Right,  null },
-            { ModelTexturePackerEdgeType.Bottom, null },
-            { ModelTexturePackerEdgeType.Left,   null },
+        private Dictionary<EdgeType, ModelTexturePackerNode> _childrenList = new Dictionary<EdgeType, ModelTexturePackerNode>() {
+            { EdgeType.Top,    null },
+            { EdgeType.Right,  null },
+            { EdgeType.Bottom, null },
+            { EdgeType.Left,   null },
         };
 
         private void UpdateChildren()

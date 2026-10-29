@@ -2,6 +2,7 @@
 using System.Drawing;
 using System.Linq;
 using CommonLib.Imaging;
+using CommonLib.Types;
 
 namespace CommonLib.TexturePacker {
     public class ModelTexturePackerIsland {
@@ -93,7 +94,7 @@ namespace CommonLib.TexturePacker {
                             }
 
                             if (existingConnection == null)
-                                faces.Add(edgeFace, new ModelTexturePackerFaceConnection(placedFace, ModelTexturePackerEdgeType.Top, edgeFace, score));
+                                faces.Add(edgeFace, new ModelTexturePackerFaceConnection(placedFace, EdgeType.Top, edgeFace, score));
 
                         }
                     }
