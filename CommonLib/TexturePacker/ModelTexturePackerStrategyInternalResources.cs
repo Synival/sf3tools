@@ -10,6 +10,12 @@ namespace CommonLib.TexturePacker {
             RootNode = new LazyTexturePackerStrategy(Padding);
         }
 
+        public bool NeedsFinish()
+            => FacesToPlace.Any();
+
+        public void Add(ModelTexturePackerFaceNode face)
+            => FacesToPlace.Add(face);
+
         public ModelTexturePackerFaceNode GetBiggestFaceToPlace()
             => FacesToPlace.OrderByDescending(x => x.TexSize).FirstOrDefault();
 
@@ -17,6 +23,6 @@ namespace CommonLib.TexturePacker {
 
         // TODO: Wrong node type!
         public readonly LazyTexturePackerStrategy RootNode;
-        public readonly List<ModelTexturePackerFaceNode> FacesToPlace = new List<ModelTexturePackerFaceNode>();
+        public readonly HashSet<ModelTexturePackerFaceNode> FacesToPlace = new HashSet<ModelTexturePackerFaceNode>();
     }
 }

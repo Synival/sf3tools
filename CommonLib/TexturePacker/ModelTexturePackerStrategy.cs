@@ -15,22 +15,28 @@ namespace CommonLib.TexturePacker {
             _internalResources = new ModelTexturePackerStrategyInternalResources(padding);
             Model = model;
 
-            foreach (var face in GetFacesAndTextures(model, texCollection))
+            var edges = model.Faces
+                .SelectMany(x => ModelTexturePackerEdge.FromFace(x))
+                .GroupBy(x => x.GetHashCode())
+                .Select(x => x.First())
+                .ToDictionary(x => x.GetHashCode(), x => x);
+
+            foreach (var face in GetFacesAndTextures(model, texCollection, edges))
                 Add(face);
 
             if (NeedsFinish)
                 Finish();
         }
 
-        private ModelTexturePackerFaceNode[] GetFacesAndTextures(ISGL_Model model, IReadOnlyDictionary<int, IAnimatableTexture> texCollection) {
+        private ModelTexturePackerFaceNode[] GetFacesAndTextures(ISGL_Model model, IReadOnlyDictionary<int, IAnimatableTexture> texCollection, Dictionary<int, ModelTexturePackerEdge> edges) {
             return model.Faces
                 .Where(x => x.Attributes.UseTexture)
-                .Select(x => new ModelTexturePackerFaceNode(this, face: x, texture: texCollection.TryGetValue(x.Attributes.TextureNo, out var tex) ? tex : null))
+                .Select(x => new ModelTexturePackerFaceNode(this, face: x, texture: texCollection.TryGetValue(x.Attributes.TextureNo, out var tex) ? tex : null, edges))
                 .Where(x => x.Texture != null)
                 .ToArray();
         }
 
-        public bool NeedsFinish => _internalResources.FacesToPlace.Any();
+        public bool NeedsFinish => _internalResources.NeedsFinish();
 
         public void Finish() {
             if (!NeedsFinish)
@@ -47,12 +53,12 @@ namespace CommonLib.TexturePacker {
             => throw new NotSupportedException("Can't add standalone texturess for " + nameof(ModelTexturePackerStrategy));
 
         public void Add(ModelTexturePackerFaceNode face)
-            => _internalResources.FacesToPlace.Add(face);
-
-        private ModelTexturePackerStrategyInternalResources _internalResources;
+            => _internalResources.Add(face);
 
         public ISGL_Model Model { get; }
         public int Padding => _internalResources.Padding;
         public ITexturePackerNode RootNode => _internalResources.RootNode;
+
+        private readonly ModelTexturePackerStrategyInternalResources _internalResources;
     }
 }

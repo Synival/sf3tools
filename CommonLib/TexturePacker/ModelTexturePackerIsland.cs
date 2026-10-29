@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using CommonLib.Imaging;
@@ -15,32 +14,21 @@ namespace CommonLib.TexturePacker {
             }
 
             var island = new ModelTexturePackerIsland(resources, startFace);
-            island.PlaceFaces(force: false);
-            island.PlaceFaces(force: true);
-
+            island.PlaceFaces();
             islandOut = island;
+
             return true;
         }
 
         private ModelTexturePackerIsland(ModelTexturePackerStrategyInternalResources resources, ModelTexturePackerFaceNode startFace) {
             _internalResources = resources;
-            MarkAsPlaced(startFace);
+            MarkAsPlaced(startFace, 0);
         }
 
-        public ModelTexturePackerFaceConnection[] GetConnectedFacesToPlace(bool ignoreNotPlaced) {
+        public bool TryPlaceFaceInIdealSlot(ModelTexturePackerFaceConnection face) {
             // TODO: The actual thing
-            return new ModelTexturePackerFaceConnection[0];
-        }
-
-        public bool TryPlaceFaceInIdealSlot(ModelTexturePackerFaceNode face) {
-            // TODO: The actual thing
-            MarkAsNotPlaced(face);
-            return true;
-        }
-
-        public bool ForcePlaceFace(ModelTexturePackerFaceNode face) {
-            // TODO: The actual thing
-            MarkAsPlaced(face);
+            MarkAsPlaced(face.FaceTo, face.Score);
+            // TODO: MarkAsNotPlaced() sometimes
             return true;
         }
 
@@ -49,6 +37,10 @@ namespace CommonLib.TexturePacker {
             const int padding = 1;
 
             foreach (var face in _facesPlaced) {
+                // TODO: Would be cool to have these, too.
+                if (face.Texture == null)
+                    continue;
+
                 var tex = new MockAnimatedTextureFrame(face.Texture);
 
                 // Rotate the node bounding boxes if 90 or 270 degrees.
@@ -62,52 +54,74 @@ namespace CommonLib.TexturePacker {
                     face.Flip, face.Rotation
                 ));
             }
+
             _facesPlaced.Clear();
             _facesNotPlaced.Clear();
         }
 
-        private void PlaceFaces(bool force) {
-            while (TryPlaceFace(force))
+        private void PlaceFaces() {
+            while (TryPlaceFace())
                 ; // noop
         }
 
-        private bool TryPlaceFace(bool force) {
+        private bool TryPlaceFace() {
             // Fetch unplaced faces connected to the current island
-            var candidateFaces = GetConnectedFacesToPlace(ignoreNotPlaced: !force);
+            var candidateFaces = GetFacesConnectedToPlaced();
             if (!candidateFaces.Any())
                 return false;
 
-            // Sort candidates using a composite score:
-            // 1. Edge onnection count (descending)
-            // 2. Edge connection score (decsending):
-            candidateFaces = candidateFaces
-                .OrderByDescending(f => f.FaceTo.GetConnectionCount())
-                .ThenByDescending(f => f.GetEdgeConnectionScore() * f.FaceTo.TexSize)
-                .ToArray();
+            var facePlaced = false;
+            foreach (var cf in candidateFaces)
+                if (TryPlaceFaceInIdealSlot(cf))
+                    facePlaced = true;
 
-            foreach (var cf in candidateFaces) {
-                bool placed = force ? ForcePlaceFace(cf.FaceTo) : TryPlaceFaceInIdealSlot(cf.FaceTo);
-                if (!placed && force) {
-                    // Ideal slot unavailable in pass 1; defer for pass 2
-                    throw new InvalidOperationException("Forced placement failed; this should always succeed");
+            return facePlaced;
+        }
+
+        private ModelTexturePackerFaceConnection[] GetFacesConnectedToPlaced() {
+            var faces = new Dictionary<ModelTexturePackerFaceNode, ModelTexturePackerFaceConnection>();
+            foreach (var placedFace in _facesPlaced) {
+                foreach (var connectedEdge in placedFace.ConnectedEdges) {
+                    foreach (var edgeFace in connectedEdge.ConnectedFaces) {
+                        if (edgeFace != placedFace && _internalResources.FacesToPlace.Contains(edgeFace) && !_facesNotPlaced.Contains(edgeFace)) {
+                            var existingConnection = faces.TryGetValue(edgeFace, out var existingFaceVal) ? existingFaceVal : null;
+                            var score = placedFace.Score + (100000 / (placedFace.TexSize * placedFace.ConnectedEdges.Count));
+
+                            if (existingConnection != null && score < existingConnection.Score) {
+                                faces.Remove(edgeFace);
+                                existingConnection = null;
+                            }
+
+                            if (existingConnection == null)
+                                faces.Add(edgeFace, new ModelTexturePackerFaceConnection(placedFace, ModelTexturePackerEdgeType.Top, edgeFace, score));
+
+                        }
+                    }
                 }
             }
 
-            return true;
+            return faces.Values.OrderBy(x => x.Score).ToArray();
         }
 
-        private void MarkAsPlaced(ModelTexturePackerFaceNode face) {
-            if (_internalResources.FacesToPlace.Remove(face) || _facesNotPlaced.Remove(face))
+        private void MarkAsPlaced(ModelTexturePackerFaceNode face, int score) {
+            if (_internalResources.FacesToPlace.Contains(face)) {
+                face.Score = score;
+                _internalResources.FacesToPlace.Remove(face);
                 _facesPlaced.Add(face);
+                _facesNotPlaced.Remove(face);
+            }
         }
 
         private void MarkAsNotPlaced(ModelTexturePackerFaceNode face) {
-            if (_internalResources.FacesToPlace.Remove(face) || _facesPlaced.Remove(face))
+            if (!_internalResources.FacesToPlace.Contains(face)) {
+                _internalResources.FacesToPlace.Add(face);
+                _facesPlaced.Remove(face);
                 _facesNotPlaced.Add(face);
+            }
         }
 
         private ModelTexturePackerStrategyInternalResources _internalResources = null;
-        private List<ModelTexturePackerFaceNode> _facesPlaced    = new List<ModelTexturePackerFaceNode>();
-        private List<ModelTexturePackerFaceNode> _facesNotPlaced = new List<ModelTexturePackerFaceNode>();
+        private HashSet<ModelTexturePackerFaceNode> _facesPlaced     = new HashSet<ModelTexturePackerFaceNode>();
+        private HashSet<ModelTexturePackerFaceNode> _facesNotPlaced  = new HashSet<ModelTexturePackerFaceNode>();
     };
 }
