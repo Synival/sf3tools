@@ -49,8 +49,9 @@ namespace CommonLib.TexturePacker {
             var padding = Padding;
             _childList.Add(newChild);
 
-            var outerHeight = Math.Max(OuterRect.Height, newChild.OuterRect.Height);
-            OuterRect = new Rectangle(0, 0, newChild.OuterRect.Right, outerHeight);
+            var outerWidth  = Math.Max(OuterRect.Width,  newChild.OuterRect.Right);
+            var outerHeight = Math.Max(OuterRect.Height, newChild.OuterRect.Bottom);
+            OuterRect = new Rectangle(0, 0, outerWidth, outerHeight);
             InnerRect = new Rectangle(padding, padding, OuterRect.Width - padding * 2, OuterRect.Height - padding * 2);
 
             return newChild;
