@@ -2,7 +2,12 @@
 
 namespace CommonLib.TexturePacker {
     public class ModelTexturePackerFaceConnection {
-        public ModelTexturePackerFaceConnection(ModelTexturePackerFaceNode faceFrom, EdgeType edge, ModelTexturePackerFaceNode faceTo, int score) {
+        public ModelTexturePackerFaceConnection(
+            ModelTexturePackerFaceNode faceFrom,
+            EdgeType edge,
+            ModelTexturePackerFaceNode faceTo,
+            int score
+        ) {
             FaceFrom = faceFrom;
             Edge     = edge;
             FaceTo   = faceTo;
