@@ -31,7 +31,11 @@ namespace CommonLib.TexturePacker {
         private ModelTexturePackerFaceNode[] GetFacesAndTextures(ISGL_Model model, IReadOnlyDictionary<int, IAnimatableTexture> texCollection, Dictionary<int, ModelTexturePackerEdge> edges) {
             return model.Faces
                 .Where(x => x.Attributes.UseTexture)
-                .Select(x => new ModelTexturePackerFaceNode(this, face: x, texture: texCollection.TryGetValue(x.Attributes.TextureNo, out var tex) ? tex : null, edges))
+                .Select(x => new ModelTexturePackerFaceNode(
+                    this,
+                    face: x, texture: texCollection.TryGetValue(x.Attributes.TextureNo, out var tex) ? tex : null,
+                    edges, _internalResources.Padding
+                ))
                 .Where(x => x.Texture != null)
                 .ToArray();
         }
