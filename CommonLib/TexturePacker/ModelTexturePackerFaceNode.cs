@@ -19,7 +19,7 @@ namespace CommonLib.TexturePacker {
             Strategy = strategy;
             Face     = face;
             Texture  = texture;
-            TexSize  = (texture == null) ? 0 : texture.Width * texture.Height;
+            TexSize  = (texture == null) ? 1 : texture.Width * texture.Height;
             Rotation = DetermineRotation();
             Flip     = DetermineFlip();
             Padding  = padding;
@@ -41,7 +41,7 @@ namespace CommonLib.TexturePacker {
         }
 
         public override string ToString()
-            => $"({string.Join(", ", Face.VertexIndices)})";
+            => $"({string.Join(", ", Face.VertexIndices)} | {ConnectedEdges.Count} connected edges)";
 
         private TextureRotateType DetermineRotation() {
             var points = Face.VertexIndices.Select(x => Strategy.Model.Vertices[x]).ToArray();

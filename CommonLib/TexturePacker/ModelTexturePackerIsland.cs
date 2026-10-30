@@ -59,7 +59,7 @@ namespace CommonLib.TexturePacker {
 
         public void Commit() {
             // TODO: The actual thing
-            const int padding = 1;
+            int padding = _internalResources.Padding;
 
             foreach (var face in _facesPlaced) {
                 // TODO: Would be cool to have these, too.

@@ -21,6 +21,8 @@ namespace CommonLib.TexturePacker {
             return faceEdges.ToArray();
         }
 
+        public override string ToString() => $"({VertexIdx1}, {VertexIdx2} | {ConnectedFaces.Count} connected faces)";
+
         public override bool Equals(object obj)
             => obj is ModelTexturePackerEdge edge && VertexIdx1 == edge.VertexIdx1&&VertexIdx2 == edge.VertexIdx2;
 
