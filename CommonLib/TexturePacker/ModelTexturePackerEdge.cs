@@ -8,33 +8,23 @@ namespace CommonLib.TexturePacker {
         public ModelTexturePackerEdge(int idx1, int idx2) {
             if (idx1 == idx2)
                 throw new InvalidOperationException($"{nameof(idx1)} and {nameof(idx2)} are both {idx1}");
-            if (idx1 > idx2)
-                (idx1, idx2) = (idx2, idx1);
-            LowerVertexIdx  = idx1;
-            HigherVertexIdx = idx2;
+            VertexIdx1 = idx1;
+            VertexIdx2 = idx2;
         }
 
         public static ModelTexturePackerEdge[] FromFace(ISGL_ModelFace face) {
             var vertexIndices = face.VertexIndices.ToArray();
             var faceEdges = new List<ModelTexturePackerEdge>();
-            for (int i = 0; i < vertexIndices.Length - 1; i++)
-                if (vertexIndices[i] != vertexIndices[i + 1])
-                    faceEdges.Add(new ModelTexturePackerEdge(vertexIndices[i], vertexIndices[i + 1]));
-            if (vertexIndices.Length >= 2)
-                if (vertexIndices[0] != vertexIndices[vertexIndices.Length - 1])
-                    faceEdges.Add(new ModelTexturePackerEdge(vertexIndices[0], vertexIndices[vertexIndices.Length - 1]));
+            for (int i = 0; i < vertexIndices.Length; i++)
+                if (vertexIndices[i] != vertexIndices[(i + 1) % 4])
+                    faceEdges.Add(new ModelTexturePackerEdge(vertexIndices[i], vertexIndices[(i + 1) % 4]));
             return faceEdges.ToArray();
         }
 
         public override bool Equals(object obj)
-            => obj is ModelTexturePackerEdge edge && LowerVertexIdx == edge.LowerVertexIdx&&HigherVertexIdx == edge.HigherVertexIdx;
+            => obj is ModelTexturePackerEdge edge && VertexIdx1 == edge.VertexIdx1&&VertexIdx2 == edge.VertexIdx2;
 
-        public override int GetHashCode() {
-            var hashCode = 228258634;
-            hashCode = hashCode * -1521134295 + LowerVertexIdx.GetHashCode();
-            hashCode = hashCode * -1521134295 + HigherVertexIdx.GetHashCode();
-            return hashCode;
-        }
+        public override int GetHashCode() => VertexIdx1 * 10000 + VertexIdx2;
 
         public void AddFace(ModelTexturePackerFaceNode face) {
             face.Edges.Add(this);
@@ -48,8 +38,8 @@ namespace CommonLib.TexturePacker {
             }
         }
 
-        public readonly int LowerVertexIdx;
-        public readonly int HigherVertexIdx;
+        public readonly int VertexIdx1;
+        public readonly int VertexIdx2;
 
         public List<ModelTexturePackerFaceNode> ConnectedFaces = new List<ModelTexturePackerFaceNode>();
     }
