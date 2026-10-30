@@ -2,7 +2,7 @@
 using System.Drawing;
 using System.Linq;
 using CommonLib.Imaging;
-using CommonLib.Types;
+using CommonLib.Utils;
 
 namespace CommonLib.TexturePacker {
     public class ModelTexturePackerIsland {
@@ -93,9 +93,14 @@ namespace CommonLib.TexturePacker {
                                 existingConnection = null;
                             }
 
-                            if (existingConnection == null)
-                                faces.Add(edgeFace, new ModelTexturePackerFaceConnection(placedFace, EdgeType.Top, edgeFace, score));
-
+                            if (existingConnection == null) {
+                                faces.Add(edgeFace, new ModelTexturePackerFaceConnection(
+                                    placedFace,
+                                    PolygonUtils.FindEdgeForGLQuad(placedFace.Face.VertexIndices.ToArray(), connectedEdge.VertexIdx1, connectedEdge.VertexIdx2, placedFace.Rotation).Value,
+                                    edgeFace,
+                                    score
+                                ));
+                            }
                         }
                     }
                 }
