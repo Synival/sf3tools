@@ -41,7 +41,7 @@ namespace CommonLib.TexturePacker {
         }
 
         public override string ToString()
-            => $"{string.Join(", ", Face.VertexIndices)}";
+            => $"({string.Join(", ", Face.VertexIndices)})";
 
         private TextureRotateType DetermineRotation() {
             var points = Face.VertexIndices.Select(x => Strategy.Model.Vertices[x]).ToArray();

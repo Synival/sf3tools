@@ -1,7 +1,9 @@
+﻿using System;
 ﻿using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using CommonLib.Imaging;
+using CommonLib.Types;
 using CommonLib.Utils;
 
 namespace CommonLib.TexturePacker {
@@ -26,11 +28,33 @@ namespace CommonLib.TexturePacker {
             MarkAsPlaced(startFace, 0);
         }
 
-        public bool TryPlaceFaceInIdealSlot(ModelTexturePackerFaceConnection face) {
-            // TODO: The actual thing
-            MarkAsPlaced(face.FaceTo, face.Score);
-            // TODO: MarkAsNotPlaced() sometimes
+        public bool TryPlaceFaceInIdealSlot(ModelTexturePackerFaceConnection faceConnection) {
+            var faceTo = faceConnection.FaceTo;
+            (faceTo.X, faceTo.Y) = GetIdealFaceNodePosition(faceConnection);
+
+            if (_facesPlaced.Any(x => x.InnerRect.IntersectsWith(faceTo.InnerRect))) {
+                (faceTo.X, faceTo.Y) = (0, 0);
+                MarkAsNotPlaced(faceConnection.FaceTo);
+                return false;
+            }
+
+            MarkAsPlaced(faceConnection.FaceTo, faceConnection.Score);
             return true;
+        }
+
+        public (int, int) GetIdealFaceNodePosition(ModelTexturePackerFaceConnection faceConnection) {
+            var from     = faceConnection.FaceFrom;
+            var to       = faceConnection.FaceTo;
+            var padding  = from.Padding + to.Padding;
+            var fromRect = from.InnerRect;
+
+            switch (faceConnection.Edge) {
+                case EdgeType.Top:    return (fromRect.X, fromRect.Top - padding - (int) Math.Ceiling(to.Height / 2.0f));
+                case EdgeType.Right:  return (fromRect.Right + padding + (int) Math.Floor(to.Width / 2.0f), fromRect.Y);
+                case EdgeType.Bottom: return (fromRect.X, fromRect.Bottom + padding + (int) Math.Floor(to.Height / 2.0f));
+                case EdgeType.Left:   return (fromRect.Left  - padding - (int) Math.Ceiling(to.Width / 2.0f), fromRect.Y);
+                default: throw new InvalidOperationException($"Unknown case {faceConnection.Edge}");
+            }
         }
 
         public void Commit() {
