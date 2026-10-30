@@ -96,9 +96,15 @@ namespace CommonLib.TexturePacker {
                 return false;
 
             var facePlaced = false;
-            foreach (var cf in candidateFaces)
+            foreach (var cf in candidateFaces) {
+                // It's possible that this was already placed in the loop because there were two versions of the same connection.
+                // Skip it if possible.
+                if (!IsPlacableFace(cf.FaceTo))
+                    continue;
+
                 if (TryPlaceFaceInIdealSlot(cf))
                     facePlaced = true;
+            }
 
             return facePlaced;
         }
@@ -106,32 +112,45 @@ namespace CommonLib.TexturePacker {
         private ModelTexturePackerFaceConnection[] GetFacesConnectedToPlaced() {
             var faces = new Dictionary<ModelTexturePackerFaceNode, ModelTexturePackerFaceConnection>();
             foreach (var placedFace in _facesPlaced) {
+                var placedFaceVertices = placedFace.Face.VertexIndices.ToArray();
                 foreach (var connectedEdge in placedFace.ConnectedEdges) {
-                    foreach (var edgeFace in connectedEdge.ConnectedFaces) {
-                        if (edgeFace != placedFace && _internalResources.FacesToPlace.Contains(edgeFace) && !_facesNotPlaced.Contains(edgeFace)) {
-                            var existingConnection = faces.TryGetValue(edgeFace, out var existingFaceVal) ? existingFaceVal : null;
-                            var score = placedFace.Score + (100000 / (placedFace.TexSize * placedFace.ConnectedEdges.Count));
+                    bool placedEdgeLowToHigh = PolygonUtils.FindEdgeForGLQuad(placedFaceVertices, connectedEdge.LowerIdx, connectedEdge.HigherIdx).HasValue ? true : false;
 
-                            if (existingConnection != null && score < existingConnection.Score) {
-                                faces.Remove(edgeFace);
-                                existingConnection = null;
-                            }
+                    foreach (var connectedFace in connectedEdge.ConnectedFaces) {
+                        // Face can't be connected to itself. Skip.
+                        if (connectedFace == placedFace)
+                            continue;
 
-                            if (existingConnection == null) {
-                                faces.Add(edgeFace, new ModelTexturePackerFaceConnection(
-                                    placedFace,
-                                    PolygonUtils.FindEdgeForGLQuad(placedFace.Face.VertexIndices.ToArray(), connectedEdge.VertexIdx1, connectedEdge.VertexIdx2, placedFace.Rotation).Value,
-                                    edgeFace,
-                                    score
-                                ));
-                            }
-                        }
+                        // Face must be available to place and not already attempted in this island.
+                        if (!IsPlacableFace(connectedFace))
+                            continue;
+
+                        // Edges must have the opposite order to be connected. Just one of those 3D math things.
+                        var connectedFaceVertices = placedFace.Face.VertexIndices.ToArray();
+                        bool connectedEdgeLowToHigh = PolygonUtils.FindEdgeForGLQuad(connectedFaceVertices, connectedEdge.LowerIdx, connectedEdge.HigherIdx).HasValue ? true : false;
+                        if (placedEdgeLowToHigh == connectedEdgeLowToHigh)
+                            continue;
+
+                        // Looks like we can try this! Calculate the score for the connection. Prioritize more-connected notes with big textures.
+                        // We want the *lowest* score to have highest priority, so it's a bit inverted.
+                        var score = placedFace.Score + (100000 / (placedFace.TexSize * placedFace.ConnectedEdges.Count));
+
+                        // All done! Looks like we can consider placing this.
+                        faces.Add(connectedFace, new ModelTexturePackerFaceConnection(
+                            placedFace,
+                            PolygonUtils.FindEdgeForGLQuad(placedFace.Face.VertexIndices.ToArray(), connectedEdge.LowerIdx, connectedEdge.HigherIdx, placedFace.Rotation).Value,
+                            connectedFace,
+                            score
+                        ));
                     }
                 }
             }
 
             return faces.Values.OrderBy(x => x.Score).ToArray();
         }
+
+        private bool IsPlacableFace(ModelTexturePackerFaceNode face)
+            => _internalResources.FacesToPlace.Contains(face) || _facesNotPlaced.Contains(face);
 
         private void MarkAsPlaced(ModelTexturePackerFaceNode face, int score) {
             if (_internalResources.FacesToPlace.Contains(face)) {

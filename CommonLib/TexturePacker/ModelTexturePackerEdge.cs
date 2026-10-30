@@ -5,28 +5,36 @@ using CommonLib.SGL;
 
 namespace CommonLib.TexturePacker {
     public class ModelTexturePackerEdge {
-        public ModelTexturePackerEdge(int idx1, int idx2) {
-            if (idx1 == idx2)
-                throw new InvalidOperationException($"{nameof(idx1)} and {nameof(idx2)} are both {idx1}");
-            VertexIdx1 = idx1;
-            VertexIdx2 = idx2;
+        public ModelTexturePackerEdge(int lowerIdx, int higherIdx) {
+            if (lowerIdx == higherIdx)
+                throw new InvalidOperationException($"{nameof(lowerIdx)} and {nameof(higherIdx)} are both {lowerIdx}");
+            if (lowerIdx > higherIdx)
+                throw new InvalidOperationException($"{nameof(lowerIdx)} ({lowerIdx}) must be lower than {nameof(higherIdx)} ({higherIdx})");
+            LowerIdx  = lowerIdx;
+            HigherIdx = higherIdx;
         }
 
         public static ModelTexturePackerEdge[] FromFace(ISGL_ModelFace face) {
             var vertexIndices = face.VertexIndices.ToArray();
             var faceEdges = new List<ModelTexturePackerEdge>();
-            for (int i = 0; i < vertexIndices.Length; i++)
-                if (vertexIndices[i] != vertexIndices[(i + 1) % 4])
-                    faceEdges.Add(new ModelTexturePackerEdge(vertexIndices[i], vertexIndices[(i + 1) % 4]));
+            for (int i = 0; i < vertexIndices.Length; i++) {
+                var idx1 = vertexIndices[i];
+                var idx2 = vertexIndices[(i + 1) % 4];
+                if (idx1 == idx2)
+                    continue;
+                if (idx1 > idx2)
+                    (idx1, idx2) = (idx2, idx1);
+                faceEdges.Add(new ModelTexturePackerEdge(idx1, idx2));
+            }
             return faceEdges.ToArray();
         }
 
-        public override string ToString() => $"({VertexIdx1}, {VertexIdx2} | {ConnectedFaces.Count} connected faces)";
+        public override string ToString() => $"({LowerIdx}, {HigherIdx} | {ConnectedFaces.Count} connected faces)";
 
         public override bool Equals(object obj)
-            => obj is ModelTexturePackerEdge edge && VertexIdx1 == edge.VertexIdx1&&VertexIdx2 == edge.VertexIdx2;
+            => obj is ModelTexturePackerEdge edge && LowerIdx == edge.LowerIdx&&HigherIdx == edge.HigherIdx;
 
-        public override int GetHashCode() => VertexIdx1 * 10000 + VertexIdx2;
+        public override int GetHashCode() => LowerIdx * 10000 + HigherIdx;
 
         public void AddFace(ModelTexturePackerFaceNode face) {
             face.Edges.Add(this);
@@ -40,8 +48,8 @@ namespace CommonLib.TexturePacker {
             }
         }
 
-        public readonly int VertexIdx1;
-        public readonly int VertexIdx2;
+        public readonly int LowerIdx;
+        public readonly int HigherIdx;
 
         public List<ModelTexturePackerFaceNode> ConnectedFaces = new List<ModelTexturePackerFaceNode>();
     }
