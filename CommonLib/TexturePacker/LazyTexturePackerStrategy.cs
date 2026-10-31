@@ -9,6 +9,8 @@ namespace CommonLib.TexturePacker {
     public class LazyTexturePackerStrategy : ITexturePackerStrategyImpl, ITexturePackerNode {
         public LazyTexturePackerStrategy(int padding) {
             Padding = padding;
+            OuterRect = new Rectangle(0, 0, padding * 2, padding * 2);
+            InnerRect = new Rectangle(padding, padding, 0, 0);
         }
 
         public LazyTexturePackerStrategy(IEnumerable<ITexture> textures, int padding = 0)
