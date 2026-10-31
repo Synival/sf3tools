@@ -43,6 +43,14 @@ namespace CommonLib.TexturePacker {
         public override string ToString()
             => $"({string.Join(", ", Face.VertexIndices)} | {ConnectedEdges.Count} connected edges)";
 
+        public void Position(int x, int y) {
+            if (x == X && y == Y)
+                return;
+            X = x;
+            Y = y;
+            UpdateRectangles();
+        }
+
         private TextureRotateType DetermineRotation() {
             var points = Face.VertexIndices.Select(x => Strategy.Model.Vertices[x]).ToArray();
             return (TextureRotateType) ((4 - (int) PolygonUtils.GetClosestWorldOrientationForSGLQuad(points)) % 4);
@@ -78,28 +86,8 @@ namespace CommonLib.TexturePacker {
 
         public int Score { get; set; }
 
-        private int _x = 0;
-        public int X {
-            get => _x;
-            set {
-                if (_x != value) {
-                    _x = value;
-                    UpdateRectangles();
-                }
-            }
-        }
-
-        private int _y = 0;
-        public int Y {
-            get => _y;
-            set {
-                if (_y != value) {
-                    _y = value;
-                    UpdateRectangles();
-                }
-            }
-        }
-
+        public int X { get; private set; }
+        public int Y { get; private set; }
         public Rectangle InnerRect { get; private set; }
         public Rectangle OuterRect { get; private set; }
     }
