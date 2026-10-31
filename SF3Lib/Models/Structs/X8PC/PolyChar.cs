@@ -156,7 +156,7 @@ namespace SF3.Models.Structs.X8PC {
             var texturesLeftDict = new Dictionary<int, IAnimatableTexture>(_animatableTextureDictionary);
             var atlasesByModelId = xpdatas
                 .ToDictionary(x => x.ModelCollectionID * 1000 + x.ModelID, x => {
-                    var newAtlas = new TextureAtlas(new ModelTexturePackerStrategy(x, texturesLeftDict, padding: 1));
+                    var newAtlas = new TextureAtlas(new ModelTexturePackerStrategy(x, texturesLeftDict, islandPadding: 4, facePadding: 1));
                     var idsUsed = newAtlas.GetAllNodes().Where(y => y.Texture != null).Select(y => y.Texture.TextureID).Distinct().ToArray();
                     foreach (var id in idsUsed)
                         texturesLeftDict.Remove(id);

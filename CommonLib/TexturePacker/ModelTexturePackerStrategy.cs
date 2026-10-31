@@ -6,13 +6,13 @@ using CommonLib.SGL;
 
 namespace CommonLib.TexturePacker {
     public class ModelTexturePackerStrategy : ITexturePackerStrategyImpl {
-        public ModelTexturePackerStrategy(ISGL_Model model, IReadOnlyDictionary<int, IAnimatableTexture> texCollection, int padding = 0) {
+        public ModelTexturePackerStrategy(ISGL_Model model, IReadOnlyDictionary<int, IAnimatableTexture> texCollection, int islandPadding, int facePadding) {
             if (model == null)
                 throw new ArgumentNullException(nameof(model));
             if (texCollection == null)
                 throw new ArgumentNullException(nameof(texCollection));
 
-            _internalResources = new ModelTexturePackerStrategyInternalResources(padding);
+            _internalResources = new ModelTexturePackerStrategyInternalResources(islandPadding, facePadding);
             Model = model;
 
             var edges = model.Faces
@@ -34,7 +34,7 @@ namespace CommonLib.TexturePacker {
                 .Select(x => new ModelTexturePackerFaceNode(
                     this,
                     face: x, texture: texCollection.TryGetValue(x.Attributes.TextureNo, out var tex) ? tex : null,
-                    edges, _internalResources.Padding
+                    edges, _internalResources.FacePadding
                 ))
                 .ToArray();
         }
@@ -59,7 +59,7 @@ namespace CommonLib.TexturePacker {
             => _internalResources.Add(face);
 
         public ISGL_Model Model { get; }
-        public int Padding => _internalResources.Padding;
+        public int Padding => _internalResources.IslandPadding;
         public ITexturePackerNode RootNode => _internalResources.RootNode;
 
         private readonly ModelTexturePackerStrategyInternalResources _internalResources;

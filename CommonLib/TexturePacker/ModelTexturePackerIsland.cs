@@ -49,21 +49,23 @@ namespace CommonLib.TexturePacker {
             var fromRect = faceFrom.InnerRect;
 
             switch (edge) {
-                case EdgeType.Top:    return (faceFrom.X, fromRect.Top - padding - (int) Math.Ceiling(faceTo.Height / 2.0f));
-                case EdgeType.Right:  return (fromRect.Right + padding + (int) Math.Floor(faceTo.Width / 2.0f), faceFrom.Y);
-                case EdgeType.Bottom: return (faceFrom.X, fromRect.Bottom + padding + (int) Math.Floor(faceTo.Height / 2.0f));
-                case EdgeType.Left:   return (fromRect.Left  - padding - (int) Math.Ceiling(faceTo.Width / 2.0f), faceFrom.Y);
+                case EdgeType.Bottom: return (faceFrom.X, fromRect.Top - padding - (int) Math.Ceiling(faceTo.Height / 2.0f));
+                case EdgeType.Left:   return (fromRect.Right + padding + (int) Math.Floor(faceTo.Width / 2.0f), faceFrom.Y);
+                case EdgeType.Top:    return (faceFrom.X, fromRect.Bottom + padding + (int) Math.Floor(faceTo.Height / 2.0f));
+                case EdgeType.Right:  return (fromRect.Left  - padding - (int) Math.Ceiling(faceTo.Width / 2.0f), faceFrom.Y);
 
                 default: throw new InvalidOperationException($"Unknown case {edge}");
             }
         }
 
         public void Commit() {
-            var maxOuterRight      = _internalResources.RootNode.OuterRect.Right;
-            var islandMinOuterLeft = _facesPlaced.Min(x => x.OuterRect.X);
-            var islandMinOuterTop  = _facesPlaced.Min(x => x.OuterRect.Y);
+            var maxOuterRight = (_internalResources.RootNode.InnerRect.Width == 0)
+                ? 0 : _internalResources.RootNode.OuterRect.Right + _internalResources.IslandPadding;
 
-            var xOffset = maxOuterRight - islandMinOuterLeft;
+            var islandMinOuterLeft = _facesPlaced.Min(x => x.OuterRect.Left);
+            var islandMinOuterTop  = _facesPlaced.Min(x => x.OuterRect.Top);
+
+            var xOffset = -islandMinOuterLeft + maxOuterRight;
             var yOffset = -islandMinOuterTop;
 
             int emptyTexIdx = 0;

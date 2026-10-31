@@ -3,11 +3,10 @@ using System.Linq;
 
 namespace CommonLib.TexturePacker {
     public class ModelTexturePackerStrategyInternalResources {
-        public ModelTexturePackerStrategyInternalResources(int padding) {
-            Padding = padding;
-
-            // TODO: wrong!
-            RootNode = new LazyTexturePackerStrategy(Padding);
+        public ModelTexturePackerStrategyInternalResources(int islandPadding, int facePadding) {
+            IslandPadding = islandPadding;
+            FacePadding   = facePadding;
+            RootNode = new LazyTexturePackerStrategy(islandPadding);
         }
 
         public bool NeedsFinish()
@@ -19,7 +18,8 @@ namespace CommonLib.TexturePacker {
         public ModelTexturePackerFaceNode GetBiggestFaceToPlace()
             => FacesToPlace.OrderByDescending(x => x.TexSize).FirstOrDefault();
 
-        public readonly int Padding;
+        public readonly int FacePadding;
+        public readonly int IslandPadding;
 
         // TODO: Wrong node type!
         public readonly LazyTexturePackerStrategy RootNode;
