@@ -59,8 +59,6 @@ namespace CommonLib.TexturePacker {
         }
 
         public void Commit() {
-            int padding = _internalResources.Padding;
-
             var maxOuterRight      = _internalResources.RootNode.OuterRect.Right;
             var islandMinOuterLeft = _facesPlaced.Min(x => x.OuterRect.X);
             var islandMinOuterTop  = _facesPlaced.Min(x => x.OuterRect.Y);
@@ -68,12 +66,9 @@ namespace CommonLib.TexturePacker {
             var xOffset = maxOuterRight - islandMinOuterLeft;
             var yOffset = -islandMinOuterTop;
 
+            int emptyTexIdx = 0;
             foreach (var face in _facesPlaced) {
-                // TODO: Would be cool to have these, too.
-                if (face.Texture == null)
-                    continue;
-
-                var tex = new MockAnimatedTextureFrame(face.Texture);
+                var tex = new MockAnimatedTextureFrame(face.Texture ?? new ModelTexturePackerEmptyTexture(0, (emptyTexIdx++) + 1000));
 
                 // Rotate the node bounding boxes if 90 or 270 degrees.
                 _ = _internalResources.RootNode.Add(new ModelTexturePackerNode(face.Face, tex,
