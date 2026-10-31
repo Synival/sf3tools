@@ -6,7 +6,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace CommonLib.Extensions {
-    public static class ArrayExtensions {
+    public static partial class ArrayExtensions {
         /// <summary>
         /// Returns a copy of an array with an additional element 'newValue' tacked on the end.
         /// </summary>
