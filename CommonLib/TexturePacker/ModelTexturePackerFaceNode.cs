@@ -23,6 +23,7 @@ namespace CommonLib.TexturePacker {
             Rotation = DetermineRotation();
             Flip     = DetermineFlip();
             Padding  = padding;
+            IsTriangle = Face.VertexIndices.Distinct().Count() == 3;
 
             var faceEdges = ModelTexturePackerEdge.FromFace(face);
             Edges = new HashSet<ModelTexturePackerEdge>();
@@ -90,5 +91,6 @@ namespace CommonLib.TexturePacker {
         public int Y { get; private set; }
         public Rectangle InnerRect { get; private set; }
         public Rectangle OuterRect { get; private set; }
+        public bool IsTriangle { get; }
     }
 }

@@ -15,8 +15,12 @@ namespace CommonLib.TexturePacker {
         public void Add(ModelTexturePackerFaceNode face)
             => FacesToPlace.Add(face);
 
-        public ModelTexturePackerFaceNode GetBiggestFaceToPlace()
-            => FacesToPlace.OrderByDescending(x => x.TexSize).FirstOrDefault();
+        public ModelTexturePackerFaceNode GetFirstFaceToPlace() {
+            // Get the largest non-triangle followed by the largest triangle.
+            var orderedBySize = FacesToPlace.OrderByDescending(x => x.TexSize).ToArray();
+            var nonTriangle = orderedBySize.FirstOrDefault(x => !x.IsTriangle);
+            return nonTriangle ?? orderedBySize.FirstOrDefault();
+        }
 
         public readonly int FacePadding;
         public readonly int IslandPadding;

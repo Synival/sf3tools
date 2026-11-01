@@ -10,7 +10,7 @@ namespace CommonLib.TexturePacker {
     public class ModelTexturePackerIsland {
         public static bool TryCreate(ModelTexturePackerStrategyInternalResources resources, out ModelTexturePackerIsland islandOut) {
             // Find the largest unplaced quad globally to use as the seed for a new island
-            ModelTexturePackerFaceNode startFace = resources.GetBiggestFaceToPlace();
+            ModelTexturePackerFaceNode startFace = resources.GetFirstFaceToPlace();
             if (startFace == null) {
                 islandOut = null;
                 return false; // All faces have been successfully placed
@@ -127,7 +127,7 @@ namespace CommonLib.TexturePacker {
                         // Looks like we can try this! Calculate the score for the connection. Prioritize more-connected notes with big textures.
                         // We want the *lowest* score to have highest priority, so it's a bit inverted.
                         var idealPos = GetIdealFaceNodePosition(placedFace, placedEdge, connectedFace);
-                        var score = Math.Abs(idealPos.X) + Math.Abs(idealPos.Y);
+                        var score = Math.Abs(idealPos.X) + Math.Abs(idealPos.Y) + (placedFace.IsTriangle ? 10000 : 0);
 
                         // All done! Looks like we can consider placing this.
                         faces.Add(new ModelTexturePackerFaceConnection(placedFace, placedEdge, connectedFace, score));
