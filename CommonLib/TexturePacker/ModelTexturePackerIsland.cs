@@ -49,10 +49,12 @@ namespace CommonLib.TexturePacker {
             var fromRect = faceFrom.InnerRect;
 
             switch (edge) {
-                case EdgeType.Bottom: return (faceFrom.X, fromRect.Top - padding - (int) Math.Ceiling(faceTo.Height / 2.0f));
-                case EdgeType.Left:   return (fromRect.Right + padding + (int) Math.Floor(faceTo.Width / 2.0f), faceFrom.Y);
-                case EdgeType.Top:    return (faceFrom.X, fromRect.Bottom + padding + (int) Math.Floor(faceTo.Height / 2.0f));
-                case EdgeType.Right:  return (fromRect.Left  - padding - (int) Math.Ceiling(faceTo.Width / 2.0f), faceFrom.Y);
+                case EdgeType.Top:    return (faceFrom.X, fromRect.Top    - padding - (int) Math.Ceiling(faceTo.Height / 2.0f));
+                case EdgeType.Bottom: return (faceFrom.X, fromRect.Bottom + padding + (int) Math.Floor  (faceTo.Height / 2.0f));
+
+                // These are indentionally flipped to account for how every model is horizontally flipped.
+                case EdgeType.Right: return  (fromRect.Right + padding + (int) Math.Floor  (faceTo.Width / 2.0f), faceFrom.Y);
+                case EdgeType.Left:  return  (fromRect.Left  - padding - (int) Math.Ceiling(faceTo.Width / 2.0f), faceFrom.Y);
 
                 default: throw new InvalidOperationException($"Unknown case {edge}");
             }
@@ -76,7 +78,7 @@ namespace CommonLib.TexturePacker {
                 _ = _internalResources.RootNode.Add(new ModelTexturePackerNode(face.Face, tex,
                     new Rectangle(face.InnerRect.X + xOffset, face.InnerRect.Y + yOffset, face.InnerRect.Width, face.InnerRect.Height),
                     new Rectangle(face.OuterRect.X + xOffset, face.OuterRect.Y + yOffset, face.OuterRect.Width, face.OuterRect.Height),
-                    face.Flip, face.Rotation
+                    face.Flip, (TextureRotateType) (4 - (int) face.Rotation)
                 ));
             }
 
@@ -102,8 +104,8 @@ namespace CommonLib.TexturePacker {
             foreach (var placedFace in _facesPlaced) {
                 var placedFaceVertices = placedFace.Face.VertexIndices.ToArray();
                 foreach (var connectedEdge in placedFace.ConnectedEdges) {
-                    var placedEdge1 = PolygonUtils.FindEdgeForGLQuad(placedFaceVertices, connectedEdge.LowerIdx, connectedEdge.HigherIdx);
-                    var placedEdge2 = PolygonUtils.FindEdgeForGLQuad(placedFaceVertices, connectedEdge.HigherIdx, connectedEdge.LowerIdx);
+                    var placedEdge1 = PolygonUtils.FindEdgeForGLQuad(placedFaceVertices, connectedEdge.LowerIdx, connectedEdge.HigherIdx, placedFace.Rotation);
+                    var placedEdge2 = PolygonUtils.FindEdgeForGLQuad(placedFaceVertices, connectedEdge.HigherIdx, connectedEdge.LowerIdx, placedFace.Rotation);
                     var placedEdgeLowToHigh = placedEdge1.HasValue ? true : false;
                     var placedEdge = placedEdge1 ?? placedEdge2.Value;
 
@@ -125,7 +127,7 @@ namespace CommonLib.TexturePacker {
                         // Looks like we can try this! Calculate the score for the connection. Prioritize more-connected notes with big textures.
                         // We want the *lowest* score to have highest priority, so it's a bit inverted.
                         var idealPos = GetIdealFaceNodePosition(placedFace, placedEdge, connectedFace);
-                        var score = placedFace.Score + Math.Abs(idealPos.X) + Math.Abs(idealPos.Y);
+                        var score = Math.Abs(idealPos.X) + Math.Abs(idealPos.Y);
 
                         // All done! Looks like we can consider placing this.
                         faces.Add(new ModelTexturePackerFaceConnection(placedFace, placedEdge, connectedFace, score));
