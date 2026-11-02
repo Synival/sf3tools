@@ -131,5 +131,19 @@ namespace CommonLib.Utils {
 
             return null;
         }
+
+        public static float Area(VECTOR[] vertices) {
+            if (vertices.Length != 4)
+                throw new ArgumentException($"{nameof(vertices)} must have 4 vertices");
+
+            // Lazy method to calculate the area of the quad.
+            // It's an average of the sum of triangle areas for both possible subdivisions of the quad.
+            var area1 = (Math.Abs(VECTOR.Cross(vertices[1] - vertices[0], vertices[2] - vertices[0]).GetLength()) +
+                         Math.Abs(VECTOR.Cross(vertices[2] - vertices[1], vertices[3] - vertices[1]).GetLength())) / 4.0f;
+            var area2 = (Math.Abs(VECTOR.Cross(vertices[3] - vertices[2], vertices[0] - vertices[2]).GetLength()) +
+                         Math.Abs(VECTOR.Cross(vertices[0] - vertices[3], vertices[1] - vertices[3]).GetLength())) / 4.0f;
+
+            return area1 + area2;
+        }
     }
 }

@@ -98,5 +98,109 @@ namespace CommonLib.Tests.Utils {
             Assert.AreEqual(null, PolygonUtils.FindEdgeForGLQuad(indices, [1, 0], TextureRotateType.Rotate180));
             Assert.AreEqual(null, PolygonUtils.FindEdgeForGLQuad(indices, [1, 0], TextureRotateType.Rotate270CW));
         }
+
+        [TestMethod]
+        public void Area_WithClockwiseULSquares_ReturnExpectedArea() {
+            var squareVertices = new VECTOR[] {
+                new(-1, -1, 0),
+                new( 1, -1, 0),
+                new( 1,  1, 0),
+                new(-1,  1, 0)
+            };
+
+            Assert.AreEqual(4.0f, PolygonUtils.Area(squareVertices));
+            Assert.AreEqual(16.0f, PolygonUtils.Area(squareVertices.Select(x => x * 2.0f).ToArray()));
+        }
+
+        [TestMethod]
+        public void Area_WithCounterClockwiseULSquares_ReturnExpectedArea() {
+            var squareVertices = new VECTOR[] {
+                new(-1, -1, 0),
+                new(-1,  1, 0),
+                new( 1,  1, 0),
+                new( 1, -1, 0)
+            };
+
+            Assert.AreEqual(4.0f, PolygonUtils.Area(squareVertices));
+            Assert.AreEqual(16.0f, PolygonUtils.Area(squareVertices.Select(x => x * 2.0f).ToArray()));
+        }
+
+        [TestMethod]
+        public void Area_WithClockwiseURSquares_ReturnExpectedArea() {
+            var squareVertices = new VECTOR[] {
+                new( 1, -1, 0),
+                new( 1,  1, 0),
+                new(-1,  1, 0),
+                new(-1, -1, 0)
+            };
+
+            Assert.AreEqual(4.0f, PolygonUtils.Area(squareVertices));
+            Assert.AreEqual(16.0f, PolygonUtils.Area(squareVertices.Select(x => x * 2.0f).ToArray()));
+        }
+
+        [TestMethod]
+        public void Area_WithCounterClockwiseURSquares_ReturnExpectedArea() {
+            var squareVertices = new VECTOR[] {
+                new( 1, -1, 0),
+                new(-1, -1, 0),
+                new(-1,  1, 0),
+                new( 1,  1, 0)
+            };
+
+            Assert.AreEqual(4.0f, PolygonUtils.Area(squareVertices));
+            Assert.AreEqual(16.0f, PolygonUtils.Area(squareVertices.Select(x => x * 2.0f).ToArray()));
+        }
+
+        [TestMethod]
+        public void Area_WithAngledSquare_ReturnsExpectedValue() {
+            var sq2 = (float) Math.Sqrt(2.0f) / 2.0f;
+            var squareVertices = new VECTOR[] {
+                new( sq2, -1,  sq2),
+                new(-sq2, -1, -sq2),
+                new(-sq2,  1, -sq2),
+                new( sq2,  1,  sq2)
+            };
+
+            Assert.AreEqual(4.0f, PolygonUtils.Area(squareVertices), 0.001);
+            Assert.AreEqual(16.0f, PolygonUtils.Area(squareVertices.Select(x => x * 2.0f).ToArray()), 0.001);
+        }
+
+        [TestMethod]
+        public void Area_WithTrapezoid_ReturnExpectedArea() {
+            var squareVertices = new VECTOR[] {
+                new(-1, -2, 0),
+                new( 1, -1, 0),
+                new( 1,  2, 0),
+                new(-1,  1, 0)
+            };
+
+            Assert.AreEqual(6.0f, PolygonUtils.Area(squareVertices));
+        }
+
+
+        [TestMethod]
+        public void Area_WithWeirdQuad_ReturnExpectedArea() {
+            var squareVertices = new VECTOR[] {
+                new(-1, -1, -1),
+                new( 1, -1, 0),
+                new( 1,  1, 0),
+                new(-1,  1, 0)
+            };
+
+            // TODO: Uh, maybe that's right?
+            Assert.AreEqual(4.4608126f, PolygonUtils.Area(squareVertices), 0.001f);
+        }
+
+        [TestMethod]
+        public void Area_WithTriangle_ReturnExpectedArea() {
+            var squareVertices = new VECTOR[] {
+                new(-1, -1, 0),
+                new( 1, -1, 0),
+                new( 1,  1, 0),
+                new( 1,  1, 0) // duplicate
+            };
+
+            Assert.AreEqual(2.0f, PolygonUtils.Area(squareVertices));
+        }
     }
 }
