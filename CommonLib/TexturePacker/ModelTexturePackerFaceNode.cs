@@ -12,6 +12,7 @@ namespace CommonLib.TexturePacker {
         public ModelTexturePackerFaceNode(
             ModelTexturePackerStrategy strategy,
             ISGL_ModelFace face,
+            VECTOR[] modelVertices,
             IAnimatableTexture texture,
             Dictionary<int, ModelTexturePackerEdge> edges,
             int padding
@@ -19,7 +20,6 @@ namespace CommonLib.TexturePacker {
             Strategy = strategy;
             Face     = face;
             Texture  = texture;
-            TexSize  = (texture == null) ? 1 : texture.Width * texture.Height;
             Rotation = DetermineRotation();
             Flip     = DetermineFlip();
             Padding  = padding;
@@ -35,8 +35,13 @@ namespace CommonLib.TexturePacker {
             }
 
             bool flip = (((int) Rotation) % 2) == 1;
-            Width  = (Texture == null) ? 1 : (flip ? Texture.Height : Texture.Width);
-            Height = (Texture == null) ? 1 : (flip ? Texture.Width  : Texture.Height);
+            Width   = (Texture == null) ? 1 : (flip ? Texture.Height : Texture.Width);
+            Height  = (Texture == null) ? 1 : (flip ? Texture.Width  : Texture.Height);
+            TexSize = Width * Height;
+
+            Vertices = Face.VertexIndices.Select(x => (x >= 0 && x < modelVertices.Length) ? modelVertices[x] : new VECTOR()).ToArray();
+            FaceArea = PolygonUtils.Area(Vertices);
+            TexelDensity = TexSize / FaceArea;
 
             UpdateRectangles();
         }
@@ -76,6 +81,9 @@ namespace CommonLib.TexturePacker {
         public readonly ISGL_ModelFace Face;
         public readonly IAnimatableTexture Texture;
         public readonly int TexSize;
+        public readonly VECTOR[] Vertices;
+        public readonly float FaceArea;
+        public readonly float TexelDensity;
         public readonly TextureRotateType Rotation;
         public readonly TextureFlipType Flip;
         public readonly int Padding;
@@ -86,6 +94,7 @@ namespace CommonLib.TexturePacker {
         public readonly int Height;
 
         public int Score { get; set; }
+        public float RelativeTexelDensity { get; set; }
 
         public int X { get; private set; }
         public int Y { get; private set; }

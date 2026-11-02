@@ -30,13 +30,20 @@ namespace CommonLib.TexturePacker {
         }
 
         private ModelTexturePackerFaceNode[] GetFacesAndTextures(ISGL_Model model, IReadOnlyDictionary<int, IAnimatableTexture> texCollection, Dictionary<int, ModelTexturePackerEdge> edges) {
-            return model.Faces
+            var vertices = model.Vertices.ToArray();
+            var faces = model.Faces
                 .Select(x => new ModelTexturePackerFaceNode(
                     this,
-                    face: x, texture: texCollection.TryGetValue(x.Attributes.TextureNo, out var tex) ? tex : null,
+                    face: x,
+                    modelVertices: vertices,
+                    texture: texCollection.TryGetValue(x.Attributes.TextureNo, out var tex) ? tex : null,
                     edges, _internalResources.FacePadding
                 ))
                 .ToArray();
+            var maxTexelDensity = faces.Any() ? faces.Max(x => x.TexelDensity) : 1.0f;
+            foreach (var f in faces)
+                f.RelativeTexelDensity = f.TexelDensity / maxTexelDensity;
+            return faces;
         }
 
         public bool NeedsFinish => _internalResources.NeedsFinish();
