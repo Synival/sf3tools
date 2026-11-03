@@ -18,5 +18,15 @@
                 default:                            return 0;
             }
         }
+
+        public static TextureRotateType FlipH(this TextureRotateType type) {
+            switch (type) {
+                case TextureRotateType.NoRotation:  return TextureRotateType.NoRotation;
+                case TextureRotateType.Rotate90CW:  return TextureRotateType.Rotate270CW;
+                case TextureRotateType.Rotate180:   return TextureRotateType.Rotate180;
+                case TextureRotateType.Rotate270CW: return TextureRotateType.Rotate90CW;
+                default:                            return TextureRotateType.NoRotation;
+            }
+        }
     }
 }
