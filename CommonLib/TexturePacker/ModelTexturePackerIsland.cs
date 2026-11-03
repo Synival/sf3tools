@@ -2,6 +2,7 @@
 ﻿using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Numerics;
 using CommonLib.Imaging;
 using CommonLib.Types;
 using CommonLib.Utils;
@@ -31,7 +32,7 @@ namespace CommonLib.TexturePacker {
         public bool TryPlaceFaceInIdealSlot(ModelTexturePackerFaceConnection faceConnection) {
             var faceTo = faceConnection.FaceTo;
             var pos = GetIdealFaceNodePosition(faceConnection.FaceFrom, faceConnection.Edge, faceTo);
-            faceTo.Position(pos.X, pos.Y);
+            faceTo.Position((int) pos.X, (int) pos.Y);
 
             var firstConflict = _facesPlaced.FirstOrDefault(x => x.InnerRect.IntersectsWith(faceTo.InnerRect));
             if (firstConflict != null) {
@@ -44,17 +45,17 @@ namespace CommonLib.TexturePacker {
             return true;
         }
 
-        public (int X, int Y) GetIdealFaceNodePosition(ModelTexturePackerFaceNode faceFrom, EdgeType edge, ModelTexturePackerFaceNode faceTo) {
+        public Vector2 GetIdealFaceNodePosition(ModelTexturePackerFaceNode faceFrom, EdgeType edge, ModelTexturePackerFaceNode faceTo) {
             var padding  = Math.Max(faceFrom.Padding, faceTo.Padding);
             var fromRect = faceFrom.InnerRect;
 
             switch (edge) {
-                case EdgeType.Top:    return (faceFrom.X, fromRect.Top    - padding - (int) Math.Ceiling(faceTo.Height / 2.0f));
-                case EdgeType.Bottom: return (faceFrom.X, fromRect.Bottom + padding + (int) Math.Floor  (faceTo.Height / 2.0f));
+                case EdgeType.Top:    return new Vector2(faceFrom.X, fromRect.Top    - padding - (int) Math.Ceiling(faceTo.TexHeight / 2.0f));
+                case EdgeType.Bottom: return new Vector2(faceFrom.X, fromRect.Bottom + padding + (int) Math.Floor  (faceTo.TexHeight / 2.0f));
 
-                // These are indentionally flipped to account for how every model is horizontally flipped.
-                case EdgeType.Right: return  (fromRect.Right + padding + (int) Math.Floor  (faceTo.Width / 2.0f), faceFrom.Y);
-                case EdgeType.Left:  return  (fromRect.Left  - padding - (int) Math.Ceiling(faceTo.Width / 2.0f), faceFrom.Y);
+                // These are intentionally flipped to account for how every model is horizontally flipped.
+                case EdgeType.Right: return  new Vector2(fromRect.Right + padding + (int) Math.Floor  (faceTo.TexWidth / 2.0f), faceFrom.Y);
+                case EdgeType.Left:  return  new Vector2(fromRect.Left  - padding - (int) Math.Ceiling(faceTo.TexWidth / 2.0f), faceFrom.Y);
 
                 default: throw new InvalidOperationException($"Unknown case {edge}");
             }
@@ -121,14 +122,23 @@ namespace CommonLib.TexturePacker {
 
                         // Edges must have the opposite order to be connected. Just one of those 3D math things.
                         var connectedFaceVertices = connectedFace.Face.VertexIndices.ToArray();
-                        bool connectedEdgeLowToHigh = PolygonUtils.FindEdgeForGLQuad(connectedFaceVertices, connectedEdge.LowerIdx, connectedEdge.HigherIdx).HasValue ? true : false;
-                        if (placedEdgeLowToHigh == connectedEdgeLowToHigh)
+                        var connectedEdgeBack1 = PolygonUtils.FindEdgeForGLQuad(connectedFaceVertices, connectedEdge.LowerIdx, connectedEdge.HigherIdx, connectedFace.Rotation);
+                        var connectedEdgeBack2 = PolygonUtils.FindEdgeForGLQuad(connectedFaceVertices, connectedEdge.HigherIdx, connectedEdge.LowerIdx, connectedFace.Rotation);
+                        var connectedEdgeBackLowToHigh = connectedEdgeBack1.HasValue;
+                        if (placedEdgeLowToHigh == connectedEdgeBackLowToHigh)
                             continue;
+                        var connectedEdgeBack = connectedEdgeBack1 ?? connectedEdgeBack2.Value;
 
                         // Looks like we can try this! Calculate the score for the connection. Prioritize more-connected notes with big textures.
                         // We want the *lowest* score to have highest priority, so it's a bit inverted.
                         var idealPos = GetIdealFaceNodePosition(placedFace, placedEdge, connectedFace);
-                        var score = Math.Abs(idealPos.X) + Math.Abs(idealPos.Y) + (placedFace.IsTriangle ? 10000 : 0);
+                        var score = (int) (idealPos.Length() - new Vector2(placedFace.X, placedFace.Y).Length());
+
+                        if (placedFace.IsTriangle)
+                            score += 10_000;
+
+                        if (((int) placedEdge + 2) % 2 != (int) connectedEdgeBack)
+                            score += 5_000;
 
                         // All done! Looks like we can consider placing this.
                         faces.Add(new ModelTexturePackerFaceConnection(placedFace, placedEdge, connectedFace, score));
