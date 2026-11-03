@@ -37,7 +37,7 @@ namespace CommonLib.TexturePacker {
                     face: x,
                     modelVertices: vertices,
                     texture: (x.Attributes.UseTexture && texCollection.TryGetValue(x.Attributes.TextureNo, out var tex)) ? tex : null,
-                    edges, _internalResources.FacePadding
+                    edges
                 ))
                 .ToArray();
             var maxTexelDensity = faces.Any() ? faces.Max(x => x.TexelDensity) : 1.0f;

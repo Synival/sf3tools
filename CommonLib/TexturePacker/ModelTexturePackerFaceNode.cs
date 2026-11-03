@@ -14,15 +14,13 @@ namespace CommonLib.TexturePacker {
             ISGL_ModelFace face,
             VECTOR[] modelVertices,
             IAnimatableTexture texture,
-            Dictionary<int, ModelTexturePackerEdge> edges,
-            int padding
+            Dictionary<int, ModelTexturePackerEdge> edges
         ) {
             Strategy = strategy;
             Face     = face;
             Texture  = texture;
             Rotation = DetermineRotation();
             Flip     = DetermineFlip();
-            Padding  = padding;
             IsTriangle = Face.VertexIndices.Distinct().Count() == 3;
 
             var faceEdges = ModelTexturePackerEdge.FromFace(face);
@@ -35,9 +33,10 @@ namespace CommonLib.TexturePacker {
             }
 
             bool flip = (((int) Rotation) % 2) == 1;
-            Width   = (Texture == null) ? 1 : (flip ? Texture.Height : Texture.Width);
-            Height  = (Texture == null) ? 1 : (flip ? Texture.Width  : Texture.Height);
-            TexSize = Width * Height;
+            TexWidth   = (Texture == null) ? 1 : (flip ? Texture.Height : Texture.Width);
+            TexHeight  = (Texture == null) ? 1 : (flip ? Texture.Width  : Texture.Height);
+            TexSize = TexWidth * TexHeight;
+            AvgTexSide = (float) Math.Sqrt(TexSize);
 
             Vertices = Face.VertexIndices.Select(x => (x >= 0 && x < modelVertices.Length) ? modelVertices[x] : new VECTOR()).ToArray();
             FaceArea = PolygonUtils.Area(Vertices);
@@ -68,12 +67,12 @@ namespace CommonLib.TexturePacker {
         }
 
         private void UpdateRectangles() {
-            var halfWidth  = Width  / 2;
-            var halfHeight = Height / 2;
+            var halfWidth  = TexWidth  / 2;
+            var halfHeight = TexHeight / 2;
             var padding    = Padding;
-            var padding2   = Padding * 2;
+            var padding2   = padding * 2;
 
-            InnerRect = new Rectangle(X - halfWidth, Y - halfHeight, Width, Height);
+            InnerRect = new Rectangle(X - halfWidth, Y - halfHeight, TexWidth, TexHeight);
             OuterRect = new Rectangle(InnerRect.Left - padding, InnerRect.Top - padding, InnerRect.Width + padding2, InnerRect.Height + padding2);
         }
 
@@ -81,20 +80,32 @@ namespace CommonLib.TexturePacker {
         public readonly ISGL_ModelFace Face;
         public readonly IAnimatableTexture Texture;
         public readonly int TexSize;
+        public readonly float AvgTexSide;
+
         public readonly VECTOR[] Vertices;
         public readonly float FaceArea;
         public readonly float TexelDensity;
         public readonly TextureRotateType Rotation;
         public readonly TextureFlipType Flip;
-        public readonly int Padding;
+        public int Padding => (int) (AvgTexSide / Math.Max(1.0f - (1.0f - RelativeTexelDensity) * 0.25f, 0.125f) - AvgTexSide);
 
         public readonly HashSet<ModelTexturePackerEdge> Edges;
         public readonly HashSet<ModelTexturePackerEdge> ConnectedEdges = new HashSet<ModelTexturePackerEdge>();
-        public readonly int Width;
-        public readonly int Height;
+        public readonly int TexWidth;
+        public readonly int TexHeight;
 
         public int Score { get; set; }
-        public float RelativeTexelDensity { get; set; }
+
+        private float _relativeTexelDensity = 0.25f;
+        public float RelativeTexelDensity {
+            get => _relativeTexelDensity;
+            set {
+                if (_relativeTexelDensity != value) {
+                    _relativeTexelDensity = value;
+                    UpdateRectangles();
+                }
+            }
+        }
 
         public int X { get; private set; }
         public int Y { get; private set; }
