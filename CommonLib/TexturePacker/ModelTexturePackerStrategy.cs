@@ -36,7 +36,7 @@ namespace CommonLib.TexturePacker {
                     this,
                     face: x,
                     modelVertices: vertices,
-                    texture: texCollection.TryGetValue(x.Attributes.TextureNo, out var tex) ? tex : null,
+                    texture: (x.Attributes.UseTexture && texCollection.TryGetValue(x.Attributes.TextureNo, out var tex)) ? tex : null,
                     edges, _internalResources.FacePadding
                 ))
                 .ToArray();
