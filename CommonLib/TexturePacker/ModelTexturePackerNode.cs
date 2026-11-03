@@ -20,9 +20,6 @@ namespace CommonLib.TexturePacker {
             OuterRect = outerRect;
             Rotation  = rotation;
             PreFlip   = flip;
-
-            // This is to account for how SF3 models are naturally flipped by the time the are rendered, making all textures backward.
-            PostFlip  = TextureFlipType.Horizontal;
         }
 
         public ISGL_ModelFace Face { get; }
@@ -32,7 +29,7 @@ namespace CommonLib.TexturePacker {
 
         public TextureFlipType PreFlip { get; }
         public TextureRotateType Rotation { get; }
-        public TextureFlipType PostFlip { get; }
+        public TextureFlipType PostFlip => TextureFlipType.NoFlip;
 
         public IEnumerable<ITexturePackerNode> Children { get; } = new ITexturePackerNode[0];
     }

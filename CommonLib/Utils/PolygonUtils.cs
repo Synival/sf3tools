@@ -9,8 +9,6 @@ namespace CommonLib.Utils {
         private static readonly VECTOR c_glWorldRight   = new VECTOR( 1,  0,  0);
         private static readonly VECTOR c_glWorldUp      = new VECTOR( 0,  1,  0);
         private static readonly VECTOR c_glWorldDown    = new VECTOR( 0, -1,  0);
-        private static readonly VECTOR c_glWorldBack    = new VECTOR( 0,  0,  1);
-        private static readonly VECTOR c_glWorldForward = new VECTOR( 0,  0, -1);
 
         public static TextureRotateType GetClosestWorldOrientationForSGLQuad(VECTOR[] vertices)
             => GetClosestWorldOrientationForGLQuad(vertices.Select(x => new VECTOR(x.X, -x.Y, -x.Z)).ToArray());
@@ -20,6 +18,26 @@ namespace CommonLib.Utils {
                 throw new ArgumentNullException(nameof(vertices));
             if (vertices.Length != 4)
                 throw new ArgumentException($"{nameof(vertices)} must have 4 vertices");
+
+            // Get the normal for reorientation later.
+            var normal = VectorUtils.GetQuadNormal(vertices, CornerType.TopLeft, POLYGON_NormalCalculationMethod.NewellsMethod);
+
+            // If this is really facing up, flip it so the forward-facing calculations still apply.
+            var isUpFacing = Math.Abs(normal.Y.Float) > 0.95f;
+            if (isUpFacing) {
+                vertices = vertices.Select(v => new VECTOR(v.X, -v.Z, v.Y)).ToArray();
+                normal = new VECTOR(normal.X, -normal.Z, normal.Y);
+            }
+
+            // Rotate the polygon to face forward.
+            var angle = (float) Math.Atan2(normal.X.Float, normal.Z.Float);
+            var cos = (float) Math.Cos(angle);
+            var sin = (float) Math.Sin(angle);
+            vertices = vertices.Select(v => {
+                var x = v.X.Float;
+                var z = v.Z.Float;
+                return new VECTOR(x * cos + z * -sin, v.Y.Float, x * sin + z * cos);
+            }).ToArray();
 
             // Get the normalized "up" vector from the quad's left and right sides.
             VECTOR upSide1 = vertices[1] - vertices[2];
@@ -31,8 +49,6 @@ namespace CommonLib.Utils {
             float dotRight   = VECTOR.Dot(textureUp, c_glWorldRight);
             float dotUp      = VECTOR.Dot(textureUp, c_glWorldUp);
             float dotDown    = VECTOR.Dot(textureUp, c_glWorldDown);
-            float dotBack    = VECTOR.Dot(textureUp, c_glWorldBack);
-            float dotForward = VECTOR.Dot(textureUp, c_glWorldForward);
 
             // Use whatever has the highest dot product.
             float maxDot = dotUp;
@@ -49,14 +65,6 @@ namespace CommonLib.Utils {
             if (dotLeft > maxDot) {
                 maxDot = dotLeft;
                 facing = TextureRotateType.Rotate270CW;
-            }
-            if (dotBack > maxDot) {
-                maxDot = dotBack;
-                facing = TextureRotateType.Rotate180;
-            }
-            if (dotForward > maxDot) {
-                maxDot = dotForward;
-                facing = TextureRotateType.NoRotation;
             }
 
             return facing;

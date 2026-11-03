@@ -75,10 +75,11 @@ namespace CommonLib.TexturePacker {
                 var tex = new MockAnimatedTextureFrame(face.Texture ?? new ModelTexturePackerEmptyTexture(0, (emptyTexIdx++) + 1000));
 
                 // Rotate the node bounding boxes if 90 or 270 degrees.
-                _ = _internalResources.RootNode.Add(new ModelTexturePackerNode(face.Face, tex,
+                _ = _internalResources.RootNode.Add(new ModelTexturePackerNode(
+                    face.Face, tex,
                     new Rectangle(face.InnerRect.X + xOffset, face.InnerRect.Y + yOffset, face.InnerRect.Width, face.InnerRect.Height),
                     new Rectangle(face.OuterRect.X + xOffset, face.OuterRect.Y + yOffset, face.OuterRect.Width, face.OuterRect.Height),
-                    face.Flip, (TextureRotateType) (4 - (int) face.Rotation)
+                    face.Flip, face.Rotation
                 ));
             }
 
@@ -106,7 +107,7 @@ namespace CommonLib.TexturePacker {
                 foreach (var connectedEdge in placedFace.ConnectedEdges) {
                     var placedEdge1 = PolygonUtils.FindEdgeForGLQuad(placedFaceVertices, connectedEdge.LowerIdx, connectedEdge.HigherIdx, placedFace.Rotation);
                     var placedEdge2 = PolygonUtils.FindEdgeForGLQuad(placedFaceVertices, connectedEdge.HigherIdx, connectedEdge.LowerIdx, placedFace.Rotation);
-                    var placedEdgeLowToHigh = placedEdge1.HasValue ? true : false;
+                    var placedEdgeLowToHigh = placedEdge1.HasValue;
                     var placedEdge = placedEdge1 ?? placedEdge2.Value;
 
                     foreach (var connectedFace in connectedEdge.ConnectedFaces) {
