@@ -88,7 +88,7 @@ namespace SF3.Win.OpenGL.GLResources.MPD {
                     }
 
                     // Get vertex positions and normals in OpenGL coordinates.
-                    var vertices = tile.GetVerticesCcw().ToOpenTKVector3s();
+                    var vertices = tile.GetVerticesCcw(MPD_ModelResources.ModelOffsetX, MPD_ModelResources.ModelOffsetZ).ToOpenTKVector3s();
                     var vertexNormals = tile.GetVertexNormalsCcw().ToOpenTKVector3s();
 
                     // Invert flipping to account for conversion from Cw to Ccw winding (SGL to OpenGL).

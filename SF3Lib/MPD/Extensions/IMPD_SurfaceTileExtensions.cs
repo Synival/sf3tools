@@ -4,6 +4,7 @@ using CommonLib.SGL;
 using CommonLib.Types;
 using SF3.MPD.Interfaces;
 using static SF3.Utils.SurfaceUtils;
+using static CommonLib.Types.CornerTypeConsts;
 
 namespace SF3.MPD.Extensions {
     public static class IMPD_SurfaceTileExtensions {
@@ -101,6 +102,35 @@ namespace SF3.MPD.Extensions {
             }
 
             tile.SetVertexHeights(newVertexHeights);
+        }
+
+        public static VECTOR[] GetVertices(this IMPD_SurfaceTile tile, float offX, float offZ) {
+            const float xzOff = 16f;
+
+            float modelOffX = offX + xzOff;
+            float modelOffZ = offZ + xzOff;
+
+            var heights = tile.GetVertexHeights().Select(x => x * 2.0f).ToArray();
+
+            var xBase = (     tile.X) * 32.0f + modelOffX;
+            var zBase = (63 - tile.Y) * 32.0f + modelOffZ;
+
+            return new VECTOR[] {
+                new VECTOR(xBase + (xzOff * Corner1DirX), heights[0], zBase + (xzOff * Corner1DirZ)),
+                new VECTOR(xBase + (xzOff * Corner2DirX), heights[1], zBase + (xzOff * Corner2DirZ)),
+                new VECTOR(xBase + (xzOff * Corner3DirX), heights[2], zBase + (xzOff * Corner3DirZ)),
+                new VECTOR(xBase + (xzOff * Corner4DirX), heights[3], zBase + (xzOff * Corner4DirZ)),
+            };
+        }
+
+        public static VECTOR[] GetVerticesCcw(this IMPD_SurfaceTile tile, float offX, float offZ) {
+            var vertices = tile.GetVertices(offX, offZ);
+            return new VECTOR[] {
+                vertices[Corner1SwappedWindingIndex],
+                vertices[Corner2SwappedWindingIndex],
+                vertices[Corner3SwappedWindingIndex],
+                vertices[Corner4SwappedWindingIndex],
+            };
         }
     }
 }

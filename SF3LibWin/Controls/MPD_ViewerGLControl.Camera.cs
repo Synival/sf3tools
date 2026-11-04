@@ -2,8 +2,8 @@
 using System.ComponentModel;
 using System.Linq;
 using OpenTK.Mathematics;
+using SF3.MPD.Extensions;
 using SF3.Win.App;
-using SF3.Win.Extensions;
 using SF3.Win.OpenGL.GLResources.MPD;
 
 namespace SF3.Win.Controls {
@@ -59,7 +59,7 @@ namespace SF3.Win.Controls {
 
             if (obj is SelectableTile tileObj) {
                 var tile = MPD_File.Surface.GetTile(tileObj.X, tileObj.Y);
-                var tileVertices = tile.GetVertices();
+                var tileVertices = tile.GetVertices(MPD_ModelResources.ModelOffsetX, MPD_ModelResources.ModelOffsetZ);
                 target = new Vector3(
                     (tileObj.X + MPD_ModelResources.ModelOffsetX + 0.5f) * 32.0f,
                     tileVertices.Select(x => x.Y.Float).Average() * 32.0f,

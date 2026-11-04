@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using CommonLib;
+using SF3.MPD.Extensions;
 using SF3.MPD.Interfaces;
 using SF3.Types;
 using SF3.Win.Extensions;
@@ -69,7 +70,7 @@ namespace SF3.Win.OpenGL.GLResources.MPD {
                             Textures.Add(texture = new Texture(tileTexture.CreateBitmapARGB8888()));
                     }
 
-                    quads.Add(new Quad(tile.GetVerticesCcw().ToOpenTKVector3s()));
+                    quads.Add(new Quad(tile.GetVerticesCcw(MPD_ModelResources.ModelOffsetX, MPD_ModelResources.ModelOffsetZ).ToOpenTKVector3s()));
                 }
                 Models.Add(model = new QuadModel(quads.ToArray()));
             }
