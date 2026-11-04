@@ -1,7 +1,10 @@
-﻿using CommonLib.Arrays;
+﻿using System.Numerics;
+using CommonLib.Arrays;
 using CommonLib.Extensions;
 using CommonLib.Imaging;
+using CommonLib.SGL;
 using CommonLib.Types;
+using ModelConverter;
 using SF3.ByteData;
 using SF3.Imaging;
 using SF3.Models.Files.MPD;
@@ -591,5 +594,69 @@ namespace MPD_Analyzer {
 
         public static string[]? HasErrors(MPD_File mpdFile)
             => mpdFile.GetErrors();
+
+        public static string[]? WriteGLBs(IMPD_File mpdFile, ScenarioType scenario, string filename) {
+            var directory = $"./GLTF/{scenario}/";
+            _ = Directory.CreateDirectory(directory);
+
+            var flags = new ModelConversionFlags() { ForceLit = true };
+            var converter = new ModelConverter.ModelConverter(flags);
+
+            var modelChunk = mpdFile.ModelCollections[MPD_CollectionType.Primary];
+
+            var instances = modelChunk.ModelInstances.Select(x => {
+                var instance = new SGL_ModelInstance(x, (_, _) => x.GetModel(0));
+                instance.Matrix = Matrix4x4.Identity
+                    * Matrix4x4.CreateScale(-instance.ScaleX, instance.ScaleY, instance.ScaleZ)
+                    * Matrix4x4.CreateRotationX(instance.AngleX / 180.0f * (float) Math.PI)
+                    * Matrix4x4.CreateRotationY(instance.AngleY / 180.0f * (float) Math.PI)
+                    * Matrix4x4.CreateRotationZ(instance.AngleZ / 180.0f * (float) Math.PI)
+                    * Matrix4x4.CreateTranslation(-instance.PositionX, -instance.PositionY, -instance.PositionZ)
+                    * Matrix4x4.CreateScale(1.0f / 32.0f)
+                    * Matrix4x4.CreateTranslation(-32.0f, 0, -32.0f)
+                    * Matrix4x4.CreateScale(-1.0f, 1.0f, 1.0f)
+                    * Matrix4x4.CreateRotationY((float) Math.PI)
+                    ;
+
+                return instance;
+            }).ToList();
+
+            var surface = mpdFile.Surface;
+            var tiles = surface?.GetAllTiles();
+            if (surface?.HasModel == true && tiles != null) {
+                var vertices = tiles.SelectMany(x => x.GetVerticesCcw(0, 0))
+                    .Select(x => x / 32.0f)
+                    .Select(v => new VECTOR(v.X.Float - 32.0f, -v.Y.Float, -v.Z.Float + 32.0f))
+                    .ToArray();
+
+                var faces = tiles.Where(x => x.TextureID != 0xFF)
+                    .Select(face => {
+                        var idx = (face.X + face.Y * 64) * 4;
+                        var indices = new int[] { idx + 0, idx + 1, idx + 2, idx + 3 };
+
+                        var rotations = face.TextureRotate.ToCommon().GetCWRotationCount();
+                        for (int i = 0; i < rotations; i++)
+                            indices = [indices[1], indices[2], indices[3], indices[0]];
+
+                        return new SGL_ModelFace(indices, new VECTOR(), new ATTR() {
+                            UseTexture = true,
+                            TextureNo = face.TextureID,
+                            HFlip = !face.TextureFlip.ToCommon().HasFlag(TextureFlipType.Horizontal),
+                            VFlip =  face.TextureFlip.ToCommon().HasFlag(TextureFlipType.Vertical),
+                            UseLight = true
+                        });
+                    })
+                    .ToArray();
+
+                var normals = tiles.SelectMany(x => x.GetVertexNormalsCcw()).ToArray();
+
+                var model = new SGL_Model(0, 1000, 0, vertices, faces, normals);
+                instances.Add(new SGL_ModelInstance((_, _) => model) {});
+            }
+
+            var data = converter.ModelToGLB_Data(instances.ToArray(), mpdFile);
+            File.WriteAllBytes(directory + $"{filename}.glb", data);
+            return [];
+        }
     }
 }
