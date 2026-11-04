@@ -167,7 +167,7 @@ namespace ModelConverter {
                 Name     = name;
                 Instance = instance;
                 Children = new BoneAsNode[0];
-                Matrix = Matrix4x4.Identity;
+                Matrix   = instance.Matrix ?? Matrix4x4.Identity;
             }
 
             public BoneAsNode[] Flatten() {
@@ -305,7 +305,9 @@ namespace ModelConverter {
                         if (textures.Length > 0) {
                             // Add the texture.
                             var textureAtlasImage = ImageBuilder.From(mc.TextureAtlasMemoryImage, $"TextureAtlas_{mcId}");
-                            materialBuilder.UseChannel(KnownChannel.BaseColor)
+                            materialBuilder
+                                .WithAlpha(SharpGLTF.Materials.AlphaMode.MASK)
+                                .UseChannel(KnownChannel.BaseColor)
                                 .UseTexture()
                                 .WithPrimaryImage(textureAtlasImage)
                                 .WithSampler(TextureWrapMode.CLAMP_TO_EDGE, TextureWrapMode.CLAMP_TO_EDGE, mag: TextureInterpolationFilter.NEAREST);
@@ -358,6 +360,9 @@ namespace ModelConverter {
 
                         if (attrKey.HasTextures) {
                             var node = textureAtlas.GetNodeByTextureIDFrame(attr.TextureNo, 0);
+                            if (node == null)
+                                return new Vector2(0, 0);
+
                             // TODO: Maybe instead use GetUVCoordinatesByTextureIDFrame()?
                             var nodeRect = node.InnerRect;
 
