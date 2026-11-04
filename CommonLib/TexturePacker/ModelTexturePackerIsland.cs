@@ -37,7 +37,6 @@ namespace CommonLib.TexturePacker {
             var firstConflict = _facesPlaced.FirstOrDefault(x => x.InnerRect.IntersectsWith(faceTo.InnerRect));
             if (firstConflict != null) {
                 faceTo.Position(0, 0);
-                MarkAsNotPlaced(faceConnection.FaceTo);
                 return false;
             }
 
@@ -85,7 +84,6 @@ namespace CommonLib.TexturePacker {
             }
 
             _facesPlaced.Clear();
-            _facesNotPlaced.Clear();
         }
 
         private void PlaceFaces() {
@@ -95,13 +93,16 @@ namespace CommonLib.TexturePacker {
 
         private bool TryPlaceFace() {
             // Fetch unplaced faces connected to the current island
-            var candidateFace = GetFacesConnectedToPlaced();
-            if (candidateFace == null)
-                return false;
-            return TryPlaceFaceInIdealSlot(candidateFace);
+            var candidateFaces = GetBestConnectedFacesToPlace();
+
+            foreach (var face in candidateFaces)
+                if (TryPlaceFaceInIdealSlot(face))
+                    return true;
+
+            return false;
         }
 
-        private ModelTexturePackerFaceConnection GetFacesConnectedToPlaced() {
+        private ModelTexturePackerFaceConnection[] GetBestConnectedFacesToPlace() {
             var faces = new List<ModelTexturePackerFaceConnection>();
             foreach (var placedFace in _facesPlaced) {
                 var placedFaceVertices = placedFace.Face.VertexIndices.ToArray();
@@ -129,15 +130,16 @@ namespace CommonLib.TexturePacker {
                             continue;
                         var connectedEdgeBack = connectedEdgeBack1 ?? connectedEdgeBack2.Value;
 
-                        // Looks like we can try this! Calculate the score for the connection. Prioritize more-connected notes with big textures.
+                        // Looks like we can try this! Calculate the score for the connection. Try to place the closest vert from the island center, penalizing vertical distance.
                         // We want the *lowest* score to have highest priority, so it's a bit inverted.
                         var idealPos = GetIdealFaceNodePosition(placedFace, placedEdge, connectedFace);
-                        var score = (int) (idealPos.Length() - new Vector2(placedFace.X, placedFace.Y).Length());
+                        var score = (int) new Vector2(idealPos.X, idealPos.Y * 3).Length();
 
                         if (placedFace.IsTriangle)
                             score += 10_000;
-
-                        if (((int) placedEdge + 2) % 2 != (int) connectedEdgeBack)
+                        if (connectedFace.IsTriangle)
+                            score += 10_000;
+                        if (((int) placedEdge + 2) % 4 != (int) connectedEdgeBack)
                             score += 5_000;
 
                         // All done! Looks like we can consider placing this.
@@ -146,31 +148,19 @@ namespace CommonLib.TexturePacker {
                 }
             }
 
-            return faces.OrderBy(x => x.Score).FirstOrDefault();
+            return faces.OrderBy(x => x.Score).ToArray();
         }
 
         private bool IsPlacableFace(ModelTexturePackerFaceNode face)
-            => _internalResources.FacesToPlace.Contains(face) || _facesNotPlaced.Contains(face);
+            => _internalResources.FacesToPlace.Contains(face);
 
         private void MarkAsPlaced(ModelTexturePackerFaceNode face, int score) {
-            if (_internalResources.FacesToPlace.Contains(face)) {
-                face.Score = score;
-                _internalResources.FacesToPlace.Remove(face);
-                _facesPlaced.Add(face);
-                _facesNotPlaced.Remove(face);
-            }
-        }
-
-        private void MarkAsNotPlaced(ModelTexturePackerFaceNode face) {
-            if (!_internalResources.FacesToPlace.Contains(face)) {
-                _internalResources.FacesToPlace.Add(face);
-                _facesPlaced.Remove(face);
-                _facesNotPlaced.Add(face);
-            }
+            face.Score = score;
+            _internalResources.FacesToPlace.Remove(face);
+            _facesPlaced.Add(face);
         }
 
         private ModelTexturePackerStrategyInternalResources _internalResources = null;
-        private HashSet<ModelTexturePackerFaceNode> _facesPlaced     = new HashSet<ModelTexturePackerFaceNode>();
-        private HashSet<ModelTexturePackerFaceNode> _facesNotPlaced  = new HashSet<ModelTexturePackerFaceNode>();
+        private HashSet<ModelTexturePackerFaceNode> _facesPlaced = new HashSet<ModelTexturePackerFaceNode>();
     };
 }

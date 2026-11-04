@@ -14,6 +14,8 @@ namespace CommonLib.TexturePacker {
             Score    = score;
         }
 
+        public override string ToString() => $"({FaceFrom} => {Edge} => {FaceTo})";
+
         public readonly ModelTexturePackerFaceNode FaceFrom;
         public readonly EdgeType Edge;
         public readonly ModelTexturePackerFaceNode FaceTo;
