@@ -33,8 +33,8 @@ namespace CommonLib.TexturePacker {
             }
 
             bool flip = (((int) Rotation) % 2) == 1;
-            TexWidth   = (Texture == null) ? 1 : (flip ? Texture.Height : Texture.Width);
-            TexHeight  = (Texture == null) ? 1 : (flip ? Texture.Width  : Texture.Height);
+            TexWidth   = (Texture == null) ? ModelTexturePackerColorTexture.SideLength : (flip ? Texture.Height : Texture.Width);
+            TexHeight  = (Texture == null) ? ModelTexturePackerColorTexture.SideLength : (flip ? Texture.Width  : Texture.Height);
             TexSize = TexWidth * TexHeight;
             AvgTexSide = (float) Math.Sqrt(TexSize);
 

@@ -70,9 +70,9 @@ namespace CommonLib.TexturePacker {
             var xOffset = -islandMinOuterLeft + maxOuterRight;
             var yOffset = -islandMinOuterTop;
 
-            int emptyTexIdx = 0;
+            int colorTexIdx = 0;
             foreach (var face in _facesPlaced) {
-                var tex = new MockAnimatedTextureFrame(face.Texture ?? new ModelTexturePackerEmptyTexture(0, (emptyTexIdx++) + 1000));
+                var tex = new MockAnimatedTextureFrame(face.Texture ?? new ModelTexturePackerColorTexture(0, (colorTexIdx++) + 1000, (ushort) (face.Face.Attributes.ColorNo | 0x8000)));
 
                 // Rotate the node bounding boxes if 90 or 270 degrees.
                 _ = _internalResources.RootNode.Add(new ModelTexturePackerNode(
