@@ -155,5 +155,18 @@ namespace CommonLib.Types {
 
             throw new ArgumentException(nameof(x) + ", " + nameof(z));
         }
+
+        public static CornerType Rotate(this CornerType corner, TextureRotateType rotate)
+            => (CornerType) (((int) corner + (int) rotate) % 4);
+
+        public static CornerType Flip(this CornerType corner, TextureFlipType flip) {
+            switch (flip) {
+                case TextureFlipType.NoFlip:     return corner;
+                case TextureFlipType.Horizontal: return (CornerType) ((int) corner ^ 1);
+                case TextureFlipType.Vertical:   return (CornerType) (3 - (int) corner);
+                case TextureFlipType.Both:       return (CornerType) (((int) corner + 2) % 4);
+                default: throw new ArgumentException(nameof(flip));
+            }
+        }
     }
 }
