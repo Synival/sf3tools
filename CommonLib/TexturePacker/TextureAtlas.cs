@@ -15,8 +15,9 @@ using static CommonLib.Utils.MemoryUtils;
 
 namespace CommonLib.TexturePacker {
     public class TextureAtlas : IDisposable {
-        public TextureAtlas(ITexturePackerStrategyImpl strategy) {
+        public TextureAtlas(ITexturePackerStrategyImpl strategy, bool drawPadding = false) {
             _strategyImpl = strategy;
+            DrawPadding = drawPadding;
             PopulateTextureDictionarySub(strategy.RootNode);
         }
 
@@ -182,7 +183,8 @@ namespace CommonLib.TexturePacker {
                 throw new InvalidOperationException();
 
             // Write to the texture atlas!
-            DrawPackedNodesSubPadding(bitmapToData, strideTo, _strategyImpl.RootNode);
+            if (DrawPadding)
+                DrawPackedNodesSubPadding(bitmapToData, strideTo, _strategyImpl.RootNode);
             DrawPackedNodesSubTexture(bitmapToData, strideTo, _strategyImpl.RootNode);
 
             bitmap.UnlockBits(bitmapToData);
@@ -377,7 +379,9 @@ namespace CommonLib.TexturePacker {
         }
 
         private ITexturePackerStrategyImpl _strategyImpl = null;
+
         public ITexturePackerStrategy Strategy => _strategyImpl;
+        public bool DrawPadding { get; }
 
         public bool HasTransparency { get; private set; } = false;
         private readonly Dictionary<(int, int), ITexturePackerNode> _nodeByTextureIDFrame = new Dictionary<(int, int), ITexturePackerNode>();
