@@ -153,5 +153,21 @@ namespace CommonLib.Utils {
 
             return area1 + area2;
         }
+
+        public static CornerType? FindTriangleTextureRightAngleCorner(int[] vertices) {
+            if (vertices.Length != 4)
+                throw new ArgumentException($"{nameof(vertices)} must have 4 vertices");
+
+            if (vertices[0] == vertices[1])
+                return CornerType.BottomRight;
+            else if (vertices[1] == vertices[2])
+                return CornerType.BottomLeft;
+            else if (vertices[2] == vertices[3])
+                return CornerType.TopLeft;
+            else if (vertices[3] == vertices[0])
+                return CornerType.TopRight;
+            else
+                return null;
+        }
     }
 }

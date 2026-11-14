@@ -60,6 +60,7 @@ namespace CommonLib.TexturePacker {
         }
 
         public ITexturePackerNode RootNode => this;
+        public CornerType? IsTriangle => null;
 
         public int Padding { get; }
 

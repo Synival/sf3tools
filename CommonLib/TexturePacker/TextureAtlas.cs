@@ -208,6 +208,9 @@ namespace CommonLib.TexturePacker {
                 var dataWidth  = node.Texture.Width;
                 var dataHeight = node.Texture.Height;
 
+                if (node.IsTriangle.HasValue)
+                    TriangulateData(ref imageData, dataWidth, dataHeight, node.IsTriangle.Value);
+
                 FlipData(ref imageData, dataWidth, dataHeight, node.PreFlip);
                 RotateData(ref imageData, ref dataWidth, ref dataHeight, node.Rotation);
                 FlipData(ref imageData, dataWidth, dataHeight, node.PostFlip);
@@ -268,6 +271,41 @@ namespace CommonLib.TexturePacker {
 
             foreach (var childNode in node.Children)
                 DrawPackedNodesSubPadding(bitmapToData, strideTo, childNode);
+        }
+
+        private void TriangulateData(ref byte[] imageData, int dataWidth, int dataHeight, CornerType rightAngleCorner) {
+            var newImageData = new byte[imageData.Length];
+            var xyTo   = 0;
+            var xyFrom = 0;
+            for (var y = 0; y < dataHeight; y++) {
+                for (var x = 0; x < dataWidth; x++) {
+                    var triU = x / (float) (dataWidth - 1);
+                    var triV = y / (float) (dataHeight - 1);
+
+                    float quadU = 0f, quadV = 0f;
+                    switch (rightAngleCorner) {
+                        case CornerType.TopRight:    quadU = triU;        quadV = triV           / Math.Max(0.001f, triU);      break;
+                        case CornerType.BottomRight: quadU = triU;        quadV = (triV-1f+triU) / Math.Max(0.001f, triU);      break;
+                        case CornerType.BottomLeft:  quadU = triV;        quadV = (triV-triU)    / Math.Max(0.001f, triV);      break;
+                        case CornerType.TopLeft:     quadU = triU + triV; quadV = triV           / Math.Max(0.001f, triU+triV); break;
+                    }
+
+                    var xFrom  = (int) Math.Round(quadU * (dataWidth - 1));
+                    var yFrom  = (int) Math.Round(quadV * (dataHeight - 1));
+                    xyFrom = (yFrom * dataWidth + xFrom) * c_bitmapBpp;
+
+                    if (xFrom < 0 || yFrom < 0 || xFrom >= dataWidth || yFrom >= dataHeight) {
+                        for (int i = 0; i < c_bitmapBpp; i++)
+                            newImageData[xyTo++] = 0;
+                        continue;
+                    }
+                    else {
+                        for (int i = 0; i < c_bitmapBpp; i++)
+                            newImageData[xyTo++] = imageData[xyFrom++];
+                    }
+                }
+            }
+            imageData = newImageData;
         }
 
         private void FlipData(ref byte[] imageData, int dataWidth, int dataHeight, TextureFlipType flip) {

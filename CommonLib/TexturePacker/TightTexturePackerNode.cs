@@ -151,10 +151,10 @@ namespace CommonLib.TexturePacker {
         public TextureRotateType Rotation { get; private set; } = TextureRotateType.NoRotation;
         public TextureFlipType PostFlip => TextureFlipType.NoFlip;
         public IAnimatedTextureFrame Texture { get; private set; } = null;
+        public CornerType? IsTriangle => null;
 
         public int Padding { get; }
         public bool TryRotate { get; }
         public IEnumerable<ITexturePackerNode> Children { get; private set; } = new ITexturePackerNode[0];
-
     }
 }
