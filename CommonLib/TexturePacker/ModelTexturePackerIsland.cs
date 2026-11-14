@@ -110,10 +110,10 @@ namespace CommonLib.TexturePacker {
 
                 var placedFaceVertices = placedFace.Face.VertexIndices.ToArray();
                 foreach (var connectedEdge in placedFace.ConnectedEdges) {
-                    var placedEdge1 = PolygonUtils.FindEdgeForGLQuad(placedFaceVertices, connectedEdge.LowerIdx, connectedEdge.HigherIdx, placedFace.Rotation);
-                    var placedEdge2 = PolygonUtils.FindEdgeForGLQuad(placedFaceVertices, connectedEdge.HigherIdx, connectedEdge.LowerIdx, placedFace.Rotation);
+                    var placedEdge1 = PolygonUtils.FindEdgeForGLQuad(placedFaceVertices, connectedEdge.LowerIdx, connectedEdge.HigherIdx, placedFace.Rotation.FlipH());
+                    var placedEdge2 = PolygonUtils.FindEdgeForGLQuad(placedFaceVertices, connectedEdge.HigherIdx, connectedEdge.LowerIdx, placedFace.Rotation.FlipH());
                     var placedEdgeLowToHigh = placedEdge1.HasValue;
-                    var placedEdge = placedEdge1 ?? placedEdge2.Value;
+                    var placedEdge = (placedEdge1 ?? placedEdge2.Value).FlipH();
 
                     foreach (var connectedFace in connectedEdge.ConnectedFaces) {
                         // Face can't be connected to itself. Skip.
@@ -126,12 +126,12 @@ namespace CommonLib.TexturePacker {
 
                         // Edges must have the opposite order to be connected. Just one of those 3D math things.
                         var connectedFaceVertices = connectedFace.Face.VertexIndices.ToArray();
-                        var connectedEdgeBack1 = PolygonUtils.FindEdgeForGLQuad(connectedFaceVertices, connectedEdge.LowerIdx, connectedEdge.HigherIdx, connectedFace.Rotation);
-                        var connectedEdgeBack2 = PolygonUtils.FindEdgeForGLQuad(connectedFaceVertices, connectedEdge.HigherIdx, connectedEdge.LowerIdx, connectedFace.Rotation);
+                        var connectedEdgeBack1 = PolygonUtils.FindEdgeForGLQuad(connectedFaceVertices, connectedEdge.LowerIdx, connectedEdge.HigherIdx, connectedFace.Rotation.FlipH());
+                        var connectedEdgeBack2 = PolygonUtils.FindEdgeForGLQuad(connectedFaceVertices, connectedEdge.HigherIdx, connectedEdge.LowerIdx, connectedFace.Rotation.FlipH());
                         var connectedEdgeBackLowToHigh = connectedEdgeBack1.HasValue;
                         if (placedEdgeLowToHigh == connectedEdgeBackLowToHigh)
                             continue;
-                        var connectedEdgeBack = connectedEdgeBack1 ?? connectedEdgeBack2.Value;
+                        var connectedEdgeBack = (connectedEdgeBack1 ?? connectedEdgeBack2.Value).FlipH();
 
                         // Looks like we can try this! Calculate the score for the connection. Try to place the closest vert from the island center, penalizing vertical distance.
                         // We want the *lowest* score to have highest priority, so it's a bit inverted.

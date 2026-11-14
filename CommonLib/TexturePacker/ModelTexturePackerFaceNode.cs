@@ -58,12 +58,12 @@ namespace CommonLib.TexturePacker {
 
         private TextureRotateType DetermineRotation() {
             var points = Face.VertexIndices.Select(x => Strategy.Model.Vertices[x]).ToArray();
-            return PolygonUtils.GetClosestWorldOrientationForSGLQuad(points);
+            return PolygonUtils.GetClosestWorldOrientationForSGLQuad(points).FlipH();
         }
 
         private TextureFlipType DetermineFlip() {
-            return (Face.Attributes.HFlip ? TextureFlipType.Horizontal : TextureFlipType.NoFlip) |
-                   (Face.Attributes.VFlip ? TextureFlipType.Vertical   : TextureFlipType.NoFlip);
+            return ((Face.Attributes.HFlip ? TextureFlipType.Horizontal : TextureFlipType.NoFlip) |
+                    (Face.Attributes.VFlip ? TextureFlipType.Vertical   : TextureFlipType.NoFlip)).FlipH();
         }
 
         private void UpdateRectangles() {
