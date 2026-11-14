@@ -37,7 +37,7 @@ namespace SF3.Models.Structs.X002 {
             set => Data.SetUInt8(_skill2Addr, value);
         }
 
-        [TableViewModelColumn(addressField: nameof(_skill3Addr), displayOrder: 0, displayName: "Skill3 Atk+")]
+        [TableViewModelColumn(addressField: nameof(_skill3Addr), displayOrder: 3, displayName: "Skill3 Atk+")]
         [BulkCopy]
         public byte Skill3 {
             get => Data.GetUInt8(_skill3Addr);

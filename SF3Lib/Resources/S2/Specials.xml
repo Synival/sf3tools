@@ -14,7 +14,7 @@
     <item value="0x0B" name="Charm" />
     <item value="0x0C" name="Cold" />
     <item value="0x0D" name="Critical Hit?" />
-    <item value="0x0E" name="Penatrate Armour" />
+    <item value="0x0E" name="Penetrate Armour" />
     <item value="0x0F" name="Berserk" />
     <item value="0x10" name="Blood Sucker" />
     <item value="0x11" name="Regret Hit" />
