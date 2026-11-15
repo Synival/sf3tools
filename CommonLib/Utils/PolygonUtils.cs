@@ -10,10 +10,10 @@ namespace CommonLib.Utils {
         private static readonly VECTOR c_glWorldUp      = new VECTOR( 0,  1,  0);
         private static readonly VECTOR c_glWorldDown    = new VECTOR( 0, -1,  0);
 
-        public static TextureRotateType GetClosestWorldOrientationForSGLQuad(VECTOR[] vertices)
-            => GetClosestWorldOrientationForGLQuad(vertices.Select(x => new VECTOR(x.X, -x.Y, -x.Z)).ToArray());
+        public static EdgeType GetTopEdgeOrientationForSGLQuad(VECTOR[] vertices)
+            => GetTopEdgeOrientationForGLQuad(vertices.Select(x => new VECTOR(x.X, -x.Y, -x.Z)).ToArray());
 
-        public static TextureRotateType GetClosestWorldOrientationForGLQuad(VECTOR[] vertices) {
+        public static EdgeType GetTopEdgeOrientationForGLQuad(VECTOR[] vertices) {
             if (vertices == null)
                 throw new ArgumentNullException(nameof(vertices));
             if (vertices.Length != 4)
@@ -52,22 +52,22 @@ namespace CommonLib.Utils {
 
             // Use whatever has the highest dot product.
             float maxDot = dotUp;
-            TextureRotateType facing = TextureRotateType.NoRotation;
+            var edge = EdgeType.Top;
 
             if (dotRight > maxDot) {
                 maxDot = dotRight;
-                facing = TextureRotateType.Rotate90CW;
+                edge = EdgeType.Right;
             }
             if (dotDown > maxDot) {
                 maxDot = dotDown;
-                facing = TextureRotateType.Rotate180;
+                edge = EdgeType.Bottom;
             }
             if (dotLeft > maxDot) {
                 maxDot = dotLeft;
-                facing = TextureRotateType.Rotate270CW;
+                edge = EdgeType.Left;
             }
 
-            return facing;
+            return edge;
         }
 
         /// <summary>

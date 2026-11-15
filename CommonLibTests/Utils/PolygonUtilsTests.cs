@@ -6,7 +6,7 @@ namespace CommonLib.Tests.Utils {
     [TestClass]
     public class PolygonUtilsTests {
         [TestMethod]
-        public void GetClosestWorldOrientationForSGLQuad_WithForwardFacingPolygons_ProducesExpectedOrientation() {
+        public void GetTopEdgeOrientationForSGLQuad_WithForwardFacingPolygons_ProducesExpectedOrientation() {
             var v = new VECTOR[] {
                 new(-1, -1,  0),
                 new( 1, -1,  0),
@@ -14,14 +14,14 @@ namespace CommonLib.Tests.Utils {
                 new(-1,  1,  0),
             };
 
-            Assert.AreEqual(TextureRotateType.NoRotation,  PolygonUtils.GetClosestWorldOrientationForSGLQuad(v));
-            Assert.AreEqual(TextureRotateType.Rotate90CW,  PolygonUtils.GetClosestWorldOrientationForSGLQuad([v[1], v[2], v[3], v[0]]));
-            Assert.AreEqual(TextureRotateType.Rotate180,   PolygonUtils.GetClosestWorldOrientationForSGLQuad([v[2], v[3], v[0], v[1]]));
-            Assert.AreEqual(TextureRotateType.Rotate270CW, PolygonUtils.GetClosestWorldOrientationForSGLQuad([v[3], v[0], v[1], v[2]]));
+            Assert.AreEqual(EdgeType.Top,    PolygonUtils.GetTopEdgeOrientationForSGLQuad(v));
+            Assert.AreEqual(EdgeType.Right,  PolygonUtils.GetTopEdgeOrientationForSGLQuad([v[1], v[2], v[3], v[0]]));
+            Assert.AreEqual(EdgeType.Bottom, PolygonUtils.GetTopEdgeOrientationForSGLQuad([v[2], v[3], v[0], v[1]]));
+            Assert.AreEqual(EdgeType.Left,   PolygonUtils.GetTopEdgeOrientationForSGLQuad([v[3], v[0], v[1], v[2]]));
         }
 
         [TestMethod]
-        public void GetClosestWorldOrientationForSGLQuad_WithBackwardFacingPolygons_ProducesExpectedOrientation() {
+        public void GetTopEdgeOrientationForSGLQuad_WithBackwardFacingPolygons_ProducesExpectedOrientation() {
             var v = new VECTOR[] {
                 new( 1, -1,  0),
                 new(-1, -1,  0),
@@ -29,14 +29,14 @@ namespace CommonLib.Tests.Utils {
                 new( 1,  1,  0),
             };
 
-            Assert.AreEqual(TextureRotateType.NoRotation,  PolygonUtils.GetClosestWorldOrientationForSGLQuad(v));
-            Assert.AreEqual(TextureRotateType.Rotate90CW,  PolygonUtils.GetClosestWorldOrientationForSGLQuad([v[1], v[2], v[3], v[0]]));
-            Assert.AreEqual(TextureRotateType.Rotate180,   PolygonUtils.GetClosestWorldOrientationForSGLQuad([v[2], v[3], v[0], v[1]]));
-            Assert.AreEqual(TextureRotateType.Rotate270CW, PolygonUtils.GetClosestWorldOrientationForSGLQuad([v[3], v[0], v[1], v[2]]));
+            Assert.AreEqual(EdgeType.Top,    PolygonUtils.GetTopEdgeOrientationForSGLQuad(v));
+            Assert.AreEqual(EdgeType.Right,  PolygonUtils.GetTopEdgeOrientationForSGLQuad([v[1], v[2], v[3], v[0]]));
+            Assert.AreEqual(EdgeType.Bottom, PolygonUtils.GetTopEdgeOrientationForSGLQuad([v[2], v[3], v[0], v[1]]));
+            Assert.AreEqual(EdgeType.Left,   PolygonUtils.GetTopEdgeOrientationForSGLQuad([v[3], v[0], v[1], v[2]]));
         }
 
         [TestMethod]
-        public void GetClosestWorldOrientationForSGLQuad_WithUpwardFacingPolygons_ProducesExpectedOrientation() {
+        public void GetTopEdgeOrientationForSGLQuad_WithUpwardFacingPolygons_ProducesExpectedOrientation() {
             var v = new VECTOR[] {
                 new(-1,  0,  1),
                 new( 1,  0,  1),
@@ -44,14 +44,14 @@ namespace CommonLib.Tests.Utils {
                 new(-1,  0, -1),
             };
 
-            Assert.AreEqual(TextureRotateType.NoRotation,  PolygonUtils.GetClosestWorldOrientationForSGLQuad(v));
-            Assert.AreEqual(TextureRotateType.Rotate90CW,  PolygonUtils.GetClosestWorldOrientationForSGLQuad([v[1], v[2], v[3], v[0]]));
-            Assert.AreEqual(TextureRotateType.Rotate180,   PolygonUtils.GetClosestWorldOrientationForSGLQuad([v[2], v[3], v[0], v[1]]));
-            Assert.AreEqual(TextureRotateType.Rotate270CW, PolygonUtils.GetClosestWorldOrientationForSGLQuad([v[3], v[0], v[1], v[2]]));
+            Assert.AreEqual(EdgeType.Top,    PolygonUtils.GetTopEdgeOrientationForSGLQuad(v));
+            Assert.AreEqual(EdgeType.Right,  PolygonUtils.GetTopEdgeOrientationForSGLQuad([v[1], v[2], v[3], v[0]]));
+            Assert.AreEqual(EdgeType.Bottom, PolygonUtils.GetTopEdgeOrientationForSGLQuad([v[2], v[3], v[0], v[1]]));
+            Assert.AreEqual(EdgeType.Left,   PolygonUtils.GetTopEdgeOrientationForSGLQuad([v[3], v[0], v[1], v[2]]));
         }
 
         [TestMethod]
-        public void GetClosestWorldOrientationForSGLQuad_WithDownwardFacingPolygons_ProducesExpectedOrientation() {
+        public void GetTopEdgeOrientationForSGLQuad_WithDownwardFacingPolygons_ProducesExpectedOrientation() {
             var v = new VECTOR[] {
                 new( 1,  0,  1),
                 new(-1,  0,  1),
@@ -59,14 +59,14 @@ namespace CommonLib.Tests.Utils {
                 new( 1,  0, -1),
             };
 
-            Assert.AreEqual(TextureRotateType.NoRotation,  PolygonUtils.GetClosestWorldOrientationForSGLQuad(v));
-            Assert.AreEqual(TextureRotateType.Rotate90CW,  PolygonUtils.GetClosestWorldOrientationForSGLQuad([v[1], v[2], v[3], v[0]]));
-            Assert.AreEqual(TextureRotateType.Rotate180,   PolygonUtils.GetClosestWorldOrientationForSGLQuad([v[2], v[3], v[0], v[1]]));
-            Assert.AreEqual(TextureRotateType.Rotate270CW, PolygonUtils.GetClosestWorldOrientationForSGLQuad([v[3], v[0], v[1], v[2]]));
+            Assert.AreEqual(EdgeType.Top,    PolygonUtils.GetTopEdgeOrientationForSGLQuad(v));
+            Assert.AreEqual(EdgeType.Right,  PolygonUtils.GetTopEdgeOrientationForSGLQuad([v[1], v[2], v[3], v[0]]));
+            Assert.AreEqual(EdgeType.Bottom, PolygonUtils.GetTopEdgeOrientationForSGLQuad([v[2], v[3], v[0], v[1]]));
+            Assert.AreEqual(EdgeType.Left,   PolygonUtils.GetTopEdgeOrientationForSGLQuad([v[3], v[0], v[1], v[2]]));
         }
 
         [TestMethod]
-        public void GetClosestWorldOrientationForSGLQuad_WithRightFacingPolygons_ProducesExpectedOrientation() {
+        public void GetTopEdgeOrientationForSGLQuad_WithRightFacingPolygons_ProducesExpectedOrientation() {
             var v = new VECTOR[] {
                 new(0, -1, -1),
                 new(0, -1,  1),
@@ -74,14 +74,14 @@ namespace CommonLib.Tests.Utils {
                 new(0,  1, -1),
             };
 
-            Assert.AreEqual(TextureRotateType.NoRotation,  PolygonUtils.GetClosestWorldOrientationForSGLQuad(v));
-            Assert.AreEqual(TextureRotateType.Rotate90CW,  PolygonUtils.GetClosestWorldOrientationForSGLQuad([v[1], v[2], v[3], v[0]]));
-            Assert.AreEqual(TextureRotateType.Rotate180,   PolygonUtils.GetClosestWorldOrientationForSGLQuad([v[2], v[3], v[0], v[1]]));
-            Assert.AreEqual(TextureRotateType.Rotate270CW, PolygonUtils.GetClosestWorldOrientationForSGLQuad([v[3], v[0], v[1], v[2]]));
+            Assert.AreEqual(EdgeType.Top,    PolygonUtils.GetTopEdgeOrientationForSGLQuad(v));
+            Assert.AreEqual(EdgeType.Right,  PolygonUtils.GetTopEdgeOrientationForSGLQuad([v[1], v[2], v[3], v[0]]));
+            Assert.AreEqual(EdgeType.Bottom, PolygonUtils.GetTopEdgeOrientationForSGLQuad([v[2], v[3], v[0], v[1]]));
+            Assert.AreEqual(EdgeType.Left,   PolygonUtils.GetTopEdgeOrientationForSGLQuad([v[3], v[0], v[1], v[2]]));
         }
 
         [TestMethod]
-        public void GetClosestWorldOrientationForSGLQuad_WithLeftFacingPolygons_ProducesExpectedOrientation() {
+        public void GetTopEdgeOrientationForSGLQuad_WithLeftFacingPolygons_ProducesExpectedOrientation() {
             var v = new VECTOR[] {
                 new(0, -1,  1),
                 new(0, -1, -1),
@@ -89,10 +89,10 @@ namespace CommonLib.Tests.Utils {
                 new(0,  1,  1),
             };
 
-            Assert.AreEqual(TextureRotateType.NoRotation,  PolygonUtils.GetClosestWorldOrientationForSGLQuad(v));
-            Assert.AreEqual(TextureRotateType.Rotate90CW,  PolygonUtils.GetClosestWorldOrientationForSGLQuad([v[1], v[2], v[3], v[0]]));
-            Assert.AreEqual(TextureRotateType.Rotate180,   PolygonUtils.GetClosestWorldOrientationForSGLQuad([v[2], v[3], v[0], v[1]]));
-            Assert.AreEqual(TextureRotateType.Rotate270CW, PolygonUtils.GetClosestWorldOrientationForSGLQuad([v[3], v[0], v[1], v[2]]));
+            Assert.AreEqual(EdgeType.Top,    PolygonUtils.GetTopEdgeOrientationForSGLQuad(v));
+            Assert.AreEqual(EdgeType.Right,  PolygonUtils.GetTopEdgeOrientationForSGLQuad([v[1], v[2], v[3], v[0]]));
+            Assert.AreEqual(EdgeType.Bottom, PolygonUtils.GetTopEdgeOrientationForSGLQuad([v[2], v[3], v[0], v[1]]));
+            Assert.AreEqual(EdgeType.Left,   PolygonUtils.GetTopEdgeOrientationForSGLQuad([v[3], v[0], v[1], v[2]]));
         }
 
         [TestMethod]

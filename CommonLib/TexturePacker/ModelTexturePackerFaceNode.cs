@@ -21,7 +21,7 @@ namespace CommonLib.TexturePacker {
             Texture  = texture;
             Rotation = DetermineRotation();
             Flip     = DetermineFlip();
-            IsTriangle = PolygonUtils.FindTriangleTextureRightAngleCorner(Face.VertexIndices.ToArray());
+            IsTriangle = DetermineTriangulation();
 
             var faceEdges = ModelTexturePackerEdge.FromFace(face);
             Edges = new HashSet<ModelTexturePackerEdge>();
@@ -58,12 +58,16 @@ namespace CommonLib.TexturePacker {
 
         private TextureRotateType DetermineRotation() {
             var points = Face.VertexIndices.Select(x => Strategy.Model.Vertices[x]).ToArray();
-            return PolygonUtils.GetClosestWorldOrientationForSGLQuad(points).FlipH();
+            return ((TextureRotateType) PolygonUtils.GetTopEdgeOrientationForSGLQuad(points)).FlipH();
         }
 
         private TextureFlipType DetermineFlip() {
             return ((Face.Attributes.HFlip ? TextureFlipType.Horizontal : TextureFlipType.NoFlip) |
                     (Face.Attributes.VFlip ? TextureFlipType.Vertical   : TextureFlipType.NoFlip)).FlipH();
+        }
+
+        private CornerType? DetermineTriangulation() {
+            return PolygonUtils.FindTriangleTextureRightAngleCorner(Face.VertexIndices.ToArray());
         }
 
         private void UpdateRectangles() {
