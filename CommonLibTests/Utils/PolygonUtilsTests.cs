@@ -96,6 +96,58 @@ namespace CommonLib.Tests.Utils {
         }
 
         [TestMethod]
+        public void GetTopEdgeOrientationForSGLTriangle_WithTop_ProducesExpectedOrientation() {
+            var v = new VECTOR[][] {
+                [new(-1, -1,  0), new( 1, -1,  0), new( 1,  1,  0)],
+                [new(-1, -1,  0), new( 1, -1,  0), new(-1,  1,  0)],
+                [new(-1, -1,  0), new( 1,  1,  0), new(-1,  1,  0)],
+            };
+
+            Assert.AreEqual(EdgeType.Top, PolygonUtils.GetTopEdgeOrientationForSGLTriangle(v[0]));
+            Assert.AreEqual(EdgeType.Top, PolygonUtils.GetTopEdgeOrientationForSGLTriangle(v[1]));
+            Assert.AreEqual(EdgeType.Top, PolygonUtils.GetTopEdgeOrientationForSGLTriangle(v[2]));
+        }
+
+        [TestMethod]
+        public void GetTopEdgeOrientationForSGLTriangle_WithRight_ProducesExpectedOrientation() {
+            var v = new VECTOR[][] {
+                [new( 1, -1,  0), new( 1,  1,  0), new(-1,  1,  0)],
+                [new( 1, -1,  0), new( 1,  1,  0), new(-1, -1,  0)],
+                [new( 1, -1,  0), new(-1,  1,  0), new(-1, -1,  0)],
+            };
+
+            Assert.AreEqual(EdgeType.Right, PolygonUtils.GetTopEdgeOrientationForSGLTriangle(v[0]));
+            Assert.AreEqual(EdgeType.Right, PolygonUtils.GetTopEdgeOrientationForSGLTriangle(v[1]));
+            Assert.AreEqual(EdgeType.Right, PolygonUtils.GetTopEdgeOrientationForSGLTriangle(v[2]));
+        }
+
+        [TestMethod]
+        public void GetTopEdgeOrientationForSGLTriangle_WithBottom_ProducesExpectedOrientation() {
+            var v = new VECTOR[][] {
+                [new( 1,  1,  0), new(-1,  1,  0), new(-1, -1,  0)],
+                [new( 1,  1,  0), new(-1,  1,  0), new( 1, -1,  0)],
+                [new( 1,  1,  0), new(-1, -1,  0), new( 1, -1,  0)],
+            };
+
+            Assert.AreEqual(EdgeType.Bottom, PolygonUtils.GetTopEdgeOrientationForSGLTriangle(v[0]));
+            Assert.AreEqual(EdgeType.Bottom, PolygonUtils.GetTopEdgeOrientationForSGLTriangle(v[1]));
+            Assert.AreEqual(EdgeType.Bottom, PolygonUtils.GetTopEdgeOrientationForSGLTriangle(v[2]));
+        }
+
+        [TestMethod]
+        public void GetTopEdgeOrientationForSGLTriangle_WithLeft_ProducesExpectedOrientation() {
+            var v = new VECTOR[][] {
+                [new(-1,  1,  0), new(-1, -1,  0), new( 1, -1,  0)],
+                [new(-1,  1,  0), new(-1, -1,  0), new( 1,  1,  0)],
+                [new(-1,  1,  0), new(-1,  1,  0), new( 1,  1,  0)],
+            };
+
+            Assert.AreEqual(EdgeType.Left, PolygonUtils.GetTopEdgeOrientationForSGLTriangle(v[0]));
+            Assert.AreEqual(EdgeType.Left, PolygonUtils.GetTopEdgeOrientationForSGLTriangle(v[1]));
+            Assert.AreEqual(EdgeType.Left, PolygonUtils.GetTopEdgeOrientationForSGLTriangle(v[2]));
+        }
+
+        [TestMethod]
         public void FindEdgeForGLQuad_WithValidEdges_ReturnsExpectedEdgeTypes() {
             var indices = new int[] { 0, 1, 2, 3 };
 

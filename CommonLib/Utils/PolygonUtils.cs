@@ -5,22 +5,54 @@ using CommonLib.Types;
 
 namespace CommonLib.Utils {
     public static class PolygonUtils {
-        private static readonly VECTOR c_glWorldLeft    = new VECTOR(-1,  0,  0);
-        private static readonly VECTOR c_glWorldRight   = new VECTOR( 1,  0,  0);
-        private static readonly VECTOR c_glWorldUp      = new VECTOR( 0,  1,  0);
-        private static readonly VECTOR c_glWorldDown    = new VECTOR( 0, -1,  0);
+        private static readonly VECTOR[] QuadUpTemplate    = { new VECTOR(-1,  1, 0), new VECTOR( 1,  1, 0), new VECTOR( 1, -1, 0), new VECTOR(-1, -1, 0) };
+        private static readonly VECTOR[] QuadRightTemplate = { new VECTOR( 1,  1, 0), new VECTOR( 1, -1, 0), new VECTOR(-1, -1, 0), new VECTOR(-1,  1, 0) };
+        private static readonly VECTOR[] QuadDownTemplate  = { new VECTOR( 1, -1, 0), new VECTOR(-1, -1, 0), new VECTOR(-1,  1, 0), new VECTOR( 1,  1, 0) };
+        private static readonly VECTOR[] QuadLeftTemplate  = { new VECTOR(-1, -1, 0), new VECTOR(-1,  1, 0), new VECTOR( 1,  1, 0), new VECTOR( 1, -1, 0) };
+
+        private static readonly (EdgeType Name, VECTOR[] Vertices)[] QuadTemplates = new[] {
+            (EdgeType.Top,    Normalize(QuadUpTemplate)),
+            (EdgeType.Right,  Normalize(QuadRightTemplate)),
+            (EdgeType.Bottom, Normalize(QuadDownTemplate)),
+            (EdgeType.Left,   Normalize(QuadLeftTemplate)),
+        };
+
+        private static readonly VECTOR[] TriUpTemplate    = { new VECTOR(-1,  1, 0), new VECTOR( 1,  1, 0), new VECTOR( 0,       -0.7333f, 0) };
+        private static readonly VECTOR[] TriRightTemplate = { new VECTOR( 1,  1, 0), new VECTOR( 1, -1, 0), new VECTOR(-0.7333f,  0,       0) };
+        private static readonly VECTOR[] TriDownTemplate  = { new VECTOR( 1, -1, 0), new VECTOR(-1, -1, 0), new VECTOR( 0,        0.7333f, 0) };
+        private static readonly VECTOR[] TriLeftTemplate  = { new VECTOR(-1, -1, 0), new VECTOR(-1,  1, 0), new VECTOR( 0.7333f,  0,       0) };
+
+        private static readonly (EdgeType Name, VECTOR[] Vertices)[] TriTemplates = new[] {
+            (EdgeType.Top,    Normalize(TriUpTemplate)),
+            (EdgeType.Right,  Normalize(TriRightTemplate)),
+            (EdgeType.Bottom, Normalize(TriDownTemplate)),
+            (EdgeType.Left,   Normalize(TriLeftTemplate)),
+        };
+
 
         public static EdgeType GetTopEdgeOrientationForSGLQuad(VECTOR[] vertices)
             => GetTopEdgeOrientationForGLQuad(vertices.Select(x => new VECTOR(x.X, -x.Y, -x.Z)).ToArray());
 
         public static EdgeType GetTopEdgeOrientationForGLQuad(VECTOR[] vertices) {
-            if (vertices == null)
-                throw new ArgumentNullException(nameof(vertices));
             if (vertices.Length != 4)
                 throw new ArgumentException($"{nameof(vertices)} must have 4 vertices");
 
-            // Get the normal for reorientation later.
             var normal = VectorUtils.GetQuadNormal(vertices, CornerType.TopLeft, POLYGON_NormalCalculationMethod.NewellsMethod);
+            return GetTopEdgeOrientationForGLPolygon(vertices, normal, QuadTemplates);
+        }
+
+        public static EdgeType GetTopEdgeOrientationForSGLTriangle(VECTOR[] vertices)
+            => GetTopEdgeOrientationForGLTriangle(vertices.Select(x => new VECTOR(x.X, -x.Y, -x.Z)).ToArray());
+
+        public static EdgeType GetTopEdgeOrientationForGLTriangle(VECTOR[] vertices) {
+            if (vertices.Length != 3)
+                throw new ArgumentException($"{nameof(vertices)} must have 3 vertices");
+
+            var normal = VectorUtils.GetTriangleNormal(vertices);
+            return GetTopEdgeOrientationForGLPolygon(vertices, normal, TriTemplates);
+        }
+
+        private static EdgeType GetTopEdgeOrientationForGLPolygon(VECTOR[] vertices, VECTOR normal, (EdgeType Name, VECTOR[] Vertices)[] templates) {
 
             // If this is really facing up, flip it so the forward-facing calculations still apply.
             var isUpFacing = Math.Abs(normal.Y.Float) > 0.95f;
@@ -36,38 +68,46 @@ namespace CommonLib.Utils {
             vertices = vertices.Select(v => {
                 var x = v.X.Float;
                 var z = v.Z.Float;
-                return new VECTOR(x * cos + z * -sin, v.Y.Float, x * sin + z * cos);
+                return new VECTOR(x * cos + z * -sin, v.Y.Float, 0f/*x * sin + z * cos*/);
             }).ToArray();
 
-            // Get the normalized "up" vector from the quad's left and right sides.
-            VECTOR upSide1 = vertices[1] - vertices[2];
-            VECTOR upSide2 = vertices[0] - vertices[3];
-            var textureUp = (upSide1 + upSide2).Normalized();
+            vertices = Normalize(vertices);
+            EdgeType bestOrientation = (EdgeType) (-1);
+            float minError = float.MaxValue;
 
-            // Compare that vector with the up, right, down, and left vectors of the world
-            float dotLeft    = VECTOR.Dot(textureUp, c_glWorldLeft);
-            float dotRight   = VECTOR.Dot(textureUp, c_glWorldRight);
-            float dotUp      = VECTOR.Dot(textureUp, c_glWorldUp);
-            float dotDown    = VECTOR.Dot(textureUp, c_glWorldDown);
-
-            // Use whatever has the highest dot product.
-            float maxDot = dotUp;
-            var edge = EdgeType.Top;
-
-            if (dotRight > maxDot) {
-                maxDot = dotRight;
-                edge = EdgeType.Right;
-            }
-            if (dotDown > maxDot) {
-                maxDot = dotDown;
-                edge = EdgeType.Bottom;
-            }
-            if (dotLeft > maxDot) {
-                maxDot = dotLeft;
-                edge = EdgeType.Left;
+            foreach (var t in templates) {
+                float error = 0f;
+                for (int i = 0; i < vertices.Length; i++) {
+                    VECTOR diff = vertices[i] - t.Vertices[i];
+                    error += diff.GetLengthSquared();
+                }
+                if (error < minError) {
+                    minError = error;
+                    bestOrientation = t.Name;
+                }
             }
 
-            return edge;
+            return bestOrientation;
+        }
+
+        private static VECTOR[] Normalize(VECTOR[] pts) {
+            var centroid = new VECTOR();
+            foreach (var pt in pts)
+                centroid += pt;
+            centroid /= pts.Length;
+
+            var centerPts = new VECTOR[pts.Length];
+            var length = 0f;
+            for (int i = 0; i < pts.Length; i++) {
+                centerPts[i] = pts[i] - centroid;
+                length += centerPts[i].GetLengthSquared();
+            }
+
+            length /= pts.Length;
+            for (int i = 0; i < pts.Length; i++)
+                centerPts[i] /= length;
+
+            return centerPts;
         }
 
         /// <summary>

@@ -19,9 +19,9 @@ namespace CommonLib.TexturePacker {
             Strategy = strategy;
             Face     = face;
             Texture  = texture;
+            IsTriangle = DetermineTriangulation();
             Rotation = DetermineRotation();
             Flip     = DetermineFlip();
-            IsTriangle = DetermineTriangulation();
 
             var faceEdges = ModelTexturePackerEdge.FromFace(face);
             Edges = new HashSet<ModelTexturePackerEdge>();
@@ -56,18 +56,33 @@ namespace CommonLib.TexturePacker {
             UpdateRectangles();
         }
 
+        private CornerType? DetermineTriangulation()
+            => PolygonUtils.FindTriangleTextureRightAngleCorner(Face.VertexIndices.ToArray());
+
         private TextureRotateType DetermineRotation() {
             var points = Face.VertexIndices.Select(x => Strategy.Model.Vertices[x]).ToArray();
-            return ((TextureRotateType) PolygonUtils.GetTopEdgeOrientationForSGLQuad(points)).FlipH();
+
+            EdgeType? GetEdge() {
+                switch (IsTriangle) {
+                    case CornerType.TopRight:    /* 3 == 0 */
+                        return PolygonUtils.GetTopEdgeOrientationForSGLTriangle(new VECTOR[] { points[0], points[1], points[2] });
+                    case CornerType.BottomRight: /* 0 == 1 */
+                        return PolygonUtils.GetTopEdgeOrientationForSGLTriangle(new VECTOR[] { points[1], points[2], points[3] });
+                    case CornerType.BottomLeft:  /* 1 == 2 */
+                        return PolygonUtils.GetTopEdgeOrientationForSGLTriangle(new VECTOR[] { points[0], points[2], points[3] });
+                    case CornerType.TopLeft:     /* 2 == 3 */
+                        return PolygonUtils.GetTopEdgeOrientationForSGLTriangle(new VECTOR[] { points[0], points[1], points[3] });
+                    default:
+                        return PolygonUtils.GetTopEdgeOrientationForSGLQuad(points);
+                }
+            }
+
+            return ((TextureRotateType) GetEdge()).FlipH();
         }
 
         private TextureFlipType DetermineFlip() {
             return ((Face.Attributes.HFlip ? TextureFlipType.Horizontal : TextureFlipType.NoFlip) |
                     (Face.Attributes.VFlip ? TextureFlipType.Vertical   : TextureFlipType.NoFlip)).FlipH();
-        }
-
-        private CornerType? DetermineTriangulation() {
-            return PolygonUtils.FindTriangleTextureRightAngleCorner(Face.VertexIndices.ToArray());
         }
 
         private void UpdateRectangles() {
