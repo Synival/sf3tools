@@ -11,7 +11,7 @@ namespace CommonLib.TexturePacker {
         TextureFlipType PreFlip { get; }
         TextureRotateType Rotation { get; }
         TextureFlipType PostFlip { get; }
-        CornerType? IsTriangle { get; }
+        CornerType? TriangleCorner { get; }
 
         IEnumerable<ITexturePackerNode> Children { get; }
     }

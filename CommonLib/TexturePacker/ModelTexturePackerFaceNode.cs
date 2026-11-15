@@ -19,7 +19,7 @@ namespace CommonLib.TexturePacker {
             Strategy = strategy;
             Face     = face;
             Texture  = texture;
-            IsTriangle = DetermineTriangulation();
+            TriangleCorner = DetermineTriangulation();
             Rotation = DetermineRotation();
             Flip     = DetermineFlip();
 
@@ -56,14 +56,16 @@ namespace CommonLib.TexturePacker {
             UpdateRectangles();
         }
 
-        private CornerType? DetermineTriangulation()
-            => PolygonUtils.FindTriangleTextureRightAngleCorner(Face.VertexIndices.ToArray());
+        private CornerType? DetermineTriangulation() {
+            var edge = PolygonUtils.FindQuadDegenerateEdge(Face.VertexIndices.ToArray());
+            return (edge.HasValue) ? (CornerType?) (((int) edge.Value + 2) % 4) : null;
+        }
 
         private TextureRotateType DetermineRotation() {
             var points = Face.VertexIndices.Select(x => Strategy.Model.Vertices[x]).ToArray();
 
             EdgeType? GetEdge() {
-                switch (IsTriangle) {
+                switch (TriangleCorner) {
                     case CornerType.TopRight:    /* 3 == 0 */
                         return PolygonUtils.GetTopEdgeOrientationForSGLTriangle(new VECTOR[] { points[0], points[1], points[2] });
                     case CornerType.BottomRight: /* 0 == 1 */
@@ -130,6 +132,6 @@ namespace CommonLib.TexturePacker {
         public int Y { get; private set; }
         public Rectangle InnerRect { get; private set; }
         public Rectangle OuterRect { get; private set; }
-        public CornerType? IsTriangle { get; }
+        public CornerType? TriangleCorner { get; }
     }
 }

@@ -13,7 +13,7 @@ namespace CommonLib.TexturePacker {
             Rectangle outerRect,
             TextureFlipType flip,
             TextureRotateType rotation,
-            CornerType? isTriangle
+            CornerType? triangleCorner
         ) {
             Face       = face;
             Texture    = tex;
@@ -21,7 +21,7 @@ namespace CommonLib.TexturePacker {
             OuterRect  = outerRect;
             Rotation   = rotation;
             PreFlip    = flip;
-            IsTriangle = isTriangle;
+            TriangleCorner = triangleCorner;
         }
 
         public ISGL_ModelFace Face { get; }
@@ -31,7 +31,7 @@ namespace CommonLib.TexturePacker {
         public TextureFlipType PreFlip { get; }
         public TextureRotateType Rotation { get; }
         public TextureFlipType PostFlip => TextureFlipType.NoFlip;
-        public CornerType? IsTriangle { get; }
+        public CornerType? TriangleCorner { get; }
 
         public IEnumerable<ITexturePackerNode> Children { get; } = new ITexturePackerNode[0];
     }

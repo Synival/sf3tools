@@ -14,7 +14,7 @@ namespace CommonLib.TexturePacker {
         public IAnimatedTextureFrame Texture { get; }
         public Rectangle InnerRect { get; }
         public Rectangle OuterRect { get; }
-        public CornerType? IsTriangle => null;
+        public CornerType? TriangleCorner => null;
 
         public TextureFlipType PreFlip => TextureFlipType.NoFlip;
         public TextureRotateType Rotation => TextureRotateType.NoRotation;

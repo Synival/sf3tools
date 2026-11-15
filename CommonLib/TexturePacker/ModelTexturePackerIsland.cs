@@ -79,7 +79,7 @@ namespace CommonLib.TexturePacker {
                     face.Face, tex,
                     new Rectangle(face.InnerRect.X + xOffset, face.InnerRect.Y + yOffset, face.InnerRect.Width, face.InnerRect.Height),
                     new Rectangle(face.OuterRect.X + xOffset, face.OuterRect.Y + yOffset, face.OuterRect.Width, face.OuterRect.Height),
-                    face.Flip, face.Rotation, face.IsTriangle
+                    face.Flip, face.Rotation, face.TriangleCorner
                 ));
             }
 
@@ -105,9 +105,6 @@ namespace CommonLib.TexturePacker {
         private ModelTexturePackerFaceConnection[] GetBestConnectedFacesToPlace() {
             var faces = new List<ModelTexturePackerFaceConnection>();
             foreach (var placedFace in _facesPlaced) {
-                if (placedFace.IsTriangle.HasValue)
-                    continue;
-
                 var placedFaceVertices = placedFace.Face.VertexIndices.ToArray();
                 foreach (var connectedEdge in placedFace.ConnectedEdges) {
                     var placedEdge1 = PolygonUtils.FindEdgeForGLQuad(placedFaceVertices, connectedEdge.LowerIdx, connectedEdge.HigherIdx, placedFace.Rotation.FlipH());
@@ -138,10 +135,12 @@ namespace CommonLib.TexturePacker {
                         var idealPos = GetIdealFaceNodePosition(placedFace, placedEdge, connectedFace);
                         var score = (int) new Vector2(idealPos.X, idealPos.Y * 3).Length();
 
-                        if (connectedFace.IsTriangle.HasValue)
+                        if (connectedFace.TriangleCorner.HasValue)
                             score += 2_500;
                         if (((int) placedEdge + 2) % 4 != (int) connectedEdgeBack)
                             score += 5_000;
+                        if (placedFace.TriangleCorner.HasValue)
+                            score += 10_000;
 
                         // All done! Looks like we can consider placing this.
                         faces.Add(new ModelTexturePackerFaceConnection(placedFace, placedEdge, connectedFace, score));

@@ -210,8 +210,8 @@ namespace CommonLib.TexturePacker {
                 var dataWidth  = node.Texture.Width;
                 var dataHeight = node.Texture.Height;
 
-                if (node.IsTriangle.HasValue)
-                    TriangulateData(ref imageData, dataWidth, dataHeight, node.IsTriangle.Value);
+                if (node.TriangleCorner.HasValue)
+                    TriangulateData(ref imageData, dataWidth, dataHeight, node.TriangleCorner.Value);
 
                 FlipData(ref imageData, dataWidth, dataHeight, node.PreFlip);
                 RotateData(ref imageData, ref dataWidth, ref dataHeight, node.Rotation);

@@ -18,7 +18,7 @@ namespace CommonLib.TexturePacker {
         public ModelTexturePackerFaceNode GetFirstFaceToPlace() {
             // Get the largest non-triangle followed by the largest triangle.
             var orderedBySize = FacesToPlace.OrderByDescending(x => x.TexSize).ToArray();
-            var nonTriangle = orderedBySize.FirstOrDefault(x => !x.IsTriangle.HasValue);
+            var nonTriangle = orderedBySize.FirstOrDefault(x => !x.TriangleCorner.HasValue);
             return nonTriangle ?? orderedBySize.FirstOrDefault();
         }
 
