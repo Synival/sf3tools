@@ -19,7 +19,7 @@
             }
         }
 
-        public static TextureRotateType FlipH(this TextureRotateType type) {
+        public static TextureRotateType Reverse(this TextureRotateType type) {
             switch (type) {
                 case TextureRotateType.NoRotation:  return TextureRotateType.NoRotation;
                 case TextureRotateType.Rotate90CW:  return TextureRotateType.Rotate270CW;

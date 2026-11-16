@@ -79,7 +79,7 @@ namespace CommonLib.TexturePacker {
                 }
             }
 
-            return ((TextureRotateType) GetEdge()).FlipH();
+            return ((TextureRotateType) GetEdge()).Reverse();
         }
 
         private TextureFlipType DetermineFlip() {

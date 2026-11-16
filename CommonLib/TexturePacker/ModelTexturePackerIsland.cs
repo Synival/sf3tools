@@ -107,8 +107,8 @@ namespace CommonLib.TexturePacker {
             foreach (var placedFace in _facesPlaced) {
                 var placedFaceVertices = placedFace.Face.VertexIndices.ToArray();
                 foreach (var connectedEdge in placedFace.ConnectedEdges) {
-                    var placedEdge1 = PolygonUtils.FindEdgeForGLQuad(placedFaceVertices, connectedEdge.LowerIdx, connectedEdge.HigherIdx, placedFace.Rotation.FlipH());
-                    var placedEdge2 = PolygonUtils.FindEdgeForGLQuad(placedFaceVertices, connectedEdge.HigherIdx, connectedEdge.LowerIdx, placedFace.Rotation.FlipH());
+                    var placedEdge1 = PolygonUtils.FindEdgeForGLQuad(placedFaceVertices, connectedEdge.LowerIdx, connectedEdge.HigherIdx, placedFace.Rotation.Reverse());
+                    var placedEdge2 = PolygonUtils.FindEdgeForGLQuad(placedFaceVertices, connectedEdge.HigherIdx, connectedEdge.LowerIdx, placedFace.Rotation.Reverse());
                     var placedEdgeLowToHigh = placedEdge1.HasValue;
                     var placedEdge = (placedEdge1 ?? placedEdge2.Value).FlipH();
 
@@ -123,8 +123,8 @@ namespace CommonLib.TexturePacker {
 
                         // Edges must have the opposite order to be connected. Just one of those 3D math things.
                         var connectedFaceVertices = connectedFace.Face.VertexIndices.ToArray();
-                        var connectedEdgeBack1 = PolygonUtils.FindEdgeForGLQuad(connectedFaceVertices, connectedEdge.LowerIdx, connectedEdge.HigherIdx, connectedFace.Rotation.FlipH());
-                        var connectedEdgeBack2 = PolygonUtils.FindEdgeForGLQuad(connectedFaceVertices, connectedEdge.HigherIdx, connectedEdge.LowerIdx, connectedFace.Rotation.FlipH());
+                        var connectedEdgeBack1 = PolygonUtils.FindEdgeForGLQuad(connectedFaceVertices, connectedEdge.LowerIdx, connectedEdge.HigherIdx, connectedFace.Rotation.Reverse());
+                        var connectedEdgeBack2 = PolygonUtils.FindEdgeForGLQuad(connectedFaceVertices, connectedEdge.HigherIdx, connectedEdge.LowerIdx, connectedFace.Rotation.Reverse());
                         var connectedEdgeBackLowToHigh = connectedEdgeBack1.HasValue;
                         if (placedEdgeLowToHigh == connectedEdgeBackLowToHigh)
                             continue;
