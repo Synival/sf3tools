@@ -26,7 +26,7 @@ namespace CommonLib.TexturePacker {
 
         private ModelTexturePackerIsland(ModelTexturePackerStrategyInternalResources resources, ModelTexturePackerFaceNode startFace) {
             _internalResources = resources;
-            MarkAsPlaced(startFace, 0, false);
+            MarkAsPlaced(startFace, 0, null);
         }
 
         public bool TryPlaceFaceInIdealSlot(ModelTexturePackerFaceConnection faceConnection) {
@@ -48,7 +48,7 @@ namespace CommonLib.TexturePacker {
                 return false;
             }
 
-            MarkAsPlaced(faceTo, faceConnection.Score, faceConnection.IsFittedTriangle);
+            MarkAsPlaced(faceTo, faceConnection.Score, faceConnection.IsFittedTriangle ? faceConnection.FaceFrom : null);
             return true;
         }
 
@@ -165,7 +165,7 @@ namespace CommonLib.TexturePacker {
                                 // Must fit to triangles that don't have a fitted hypoteneuse.
                                 if (!placedTriCorner.HasValue)
                                     return false;
-                                if (placedFace.IsFittedTriangle)
+                                if (placedFace.TriangleFittedTo != null || placedFace.TriangleFittedFrom != null)
                                     return false;
 
                                 // Two directions work for fitting -- make sure the direction is one of them.
@@ -221,9 +221,12 @@ namespace CommonLib.TexturePacker {
         private bool IsPlacableFace(ModelTexturePackerFaceNode face)
             => _internalResources.FacesToPlace.Contains(face);
 
-        private void MarkAsPlaced(ModelTexturePackerFaceNode face, int score, bool isFittedTriangle) {
+        private void MarkAsPlaced(ModelTexturePackerFaceNode face, int score, ModelTexturePackerFaceNode fittedFrom) {
             face.Score = score;
-            face.IsFittedTriangle = isFittedTriangle;
+            if (fittedFrom != null) {
+                fittedFrom.TriangleFittedTo = face;
+                face.TriangleFittedFrom = fittedFrom;
+            }
             _internalResources.FacesToPlace.Remove(face);
             _facesPlaced.Add(face);
         }

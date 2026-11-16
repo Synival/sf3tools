@@ -142,7 +142,8 @@ namespace CommonLib.TexturePacker {
         public Rectangle InnerRect { get; private set; }
         public Rectangle OuterRect { get; private set; }
         public CornerType? TriangleCorner { get; }
-        public bool IsFittedTriangle { get; set; }
+        public ModelTexturePackerFaceNode TriangleFittedTo { get; set; }
+        public ModelTexturePackerFaceNode TriangleFittedFrom { get; set; }
         public readonly float FrontFacingScore;
     }
 }
