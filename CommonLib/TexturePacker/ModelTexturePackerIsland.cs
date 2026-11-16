@@ -26,21 +26,29 @@ namespace CommonLib.TexturePacker {
 
         private ModelTexturePackerIsland(ModelTexturePackerStrategyInternalResources resources, ModelTexturePackerFaceNode startFace) {
             _internalResources = resources;
-            MarkAsPlaced(startFace, 0);
+            MarkAsPlaced(startFace, 0, false);
         }
 
         public bool TryPlaceFaceInIdealSlot(ModelTexturePackerFaceConnection faceConnection) {
             var faceTo = faceConnection.FaceTo;
+
+            // Try it with adjusted rotation based on the connection.
+            var oldRotate = faceTo.Rotation;
+            if (faceConnection.ToRotate.HasValue)
+                faceTo.Rotation = faceConnection.ToRotate.Value;
+
             var pos = GetIdealFaceNodePosition(faceConnection.FaceFrom, faceConnection.Edge, faceTo);
             faceTo.Position((int) pos.X, (int) pos.Y);
 
             var firstConflict = _facesPlaced.FirstOrDefault(x => x.InnerRect.IntersectsWith(faceTo.InnerRect));
             if (firstConflict != null) {
+                // Reset proposed position and rotation.
+                faceTo.Rotation = oldRotate;
                 faceTo.Position(0, 0);
                 return false;
             }
 
-            MarkAsPlaced(faceTo, faceConnection.Score);
+            MarkAsPlaced(faceTo, faceConnection.Score, faceConnection.IsFittedTriangle);
             return true;
         }
 
@@ -142,8 +150,67 @@ namespace CommonLib.TexturePacker {
                         if (placedFace.TriangleCorner.HasValue)
                             score += 10_000;
 
+                        // If placing a triangle, make the edges line up in some meaningful way.
+                        TextureRotateType? newRot = null;
+                        bool isFitted = false;
+                        if (connectedFace.TriangleCorner.HasValue) {
+                            CornerType GetTriangleCorner(CornerType rightAngleCorner, TextureRotateType rotate, TextureFlipType flip)
+                                => (CornerType) (((int) rightAngleCorner.Flip(flip) + (int) rotate) % 4);
+
+                            var placedTriCorner = placedFace.TriangleCorner.HasValue
+                                ? GetTriangleCorner(placedFace.TriangleCorner.Value, placedFace.Rotation, placedFace.Flip) : (CornerType?) null;
+
+                            // If fitting a triangle into another triangle, rotate the connecting triangle to the hyponeneuses fit.
+                            bool ShouldFitTriangles() {
+                                // Must fit to triangles that don't have a fitted hypoteneuse.
+                                if (!placedTriCorner.HasValue)
+                                    return false;
+                                if (placedFace.IsFittedTriangle)
+                                    return false;
+
+                                // Two directions work for fitting -- make sure the direction is one of them.
+                                var fittingEdge1 = (EdgeType) (((int) placedTriCorner.Value + 1) % 4);
+                                var fittingEdge2 = (EdgeType) (((int) placedTriCorner.Value + 2) % 4);
+                                return placedEdge == fittingEdge1 || placedEdge == fittingEdge2;
+                            };
+                            if (ShouldFitTriangles()) {
+                                var targetCorner = (CornerType) (((int) placedTriCorner.Value + 2) % 4);
+
+                                // Adjust rotation.
+                                TextureRotateType GetFittingRotate() {
+                                    for (int i = 0; i < 4; i++) {
+                                        var r = (TextureRotateType) i;
+                                        if (GetTriangleCorner(connectedFace.TriangleCorner.Value, r, connectedFace.Flip) == targetCorner)
+                                            return r;
+                                    }
+                                    throw new InvalidOperationException($"One of those should have worked!");
+                                };
+                                newRot = GetFittingRotate();
+
+                                isFitted = true;
+                            }
+                            // Otherwise, rotate the closest way (1 CW or 1 CCW) so an edge lines up.
+                            // (We should never be connecting to a hypoeneuse here, if the logic above is doing its job.)
+                            else {
+                                int EdgeRotateDir(CornerType rightAngleCorner, EdgeType edge) {
+                                    switch (edge) {
+                                        case EdgeType.Top:    return rightAngleCorner == CornerType.TopLeft     ? -1 : rightAngleCorner == CornerType.TopRight    ? 1 : 0;
+                                        case EdgeType.Right:  return rightAngleCorner == CornerType.TopRight    ? -1 : rightAngleCorner == CornerType.BottomRight ? 1 : 0;
+                                        case EdgeType.Bottom: return rightAngleCorner == CornerType.BottomRight ? -1 : rightAngleCorner == CornerType.BottomLeft  ? 1 : 0;
+                                        case EdgeType.Left:   return rightAngleCorner == CornerType.BottomLeft  ? -1 : rightAngleCorner == CornerType.TopLeft     ? 1 : 0;
+                                        default: return 0;
+                                    }
+                                }
+
+                                var connectedTriCorner = GetTriangleCorner(connectedFace.TriangleCorner.Value, connectedFace.Rotation, connectedFace.Flip);
+                                var dir = EdgeRotateDir(connectedTriCorner, placedEdge);
+                                if (dir != 0)
+                                    newRot = (TextureRotateType) ((((int) connectedFace.Rotation) + 4 + dir) % 4);
+                            }
+                        }
+
                         // All done! Looks like we can consider placing this.
-                        faces.Add(new ModelTexturePackerFaceConnection(placedFace, placedEdge, connectedFace, score));
+                        faces.Add(new ModelTexturePackerFaceConnection(placedFace, placedEdge, connectedFace, score, newRot, isFitted));
                     }
                 }
             }
@@ -154,8 +221,9 @@ namespace CommonLib.TexturePacker {
         private bool IsPlacableFace(ModelTexturePackerFaceNode face)
             => _internalResources.FacesToPlace.Contains(face);
 
-        private void MarkAsPlaced(ModelTexturePackerFaceNode face, int score) {
+        private void MarkAsPlaced(ModelTexturePackerFaceNode face, int score, bool isFittedTriangle) {
             face.Score = score;
+            face.IsFittedTriangle = isFittedTriangle;
             _internalResources.FacesToPlace.Remove(face);
             _facesPlaced.Add(face);
         }
