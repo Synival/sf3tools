@@ -14,7 +14,6 @@ namespace SF3.Win.Views.X8PC {
         public override Control Create() {
             Control ctrl;
             if ((ctrl = base.Create()) != null) {
-                ModelView.Control.RenderOptions.DrawWireframe = false;
                 ModelView.Control.Pitch = PCModelViewConstants.Pitch;
                 ModelView.Control.LightDirection = PCModelViewConstants.OutdoorLightDirection;
                 ModelView.Control.LightPalette = PCModelViewConstants.DaytimePalette;

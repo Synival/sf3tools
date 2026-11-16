@@ -23,7 +23,6 @@ namespace SF3.Win.Views.X8PC {
                 Control.MinimumSize = new System.Drawing.Size(0, 0);
                 Control.MaximumSize = new System.Drawing.Size(0, 0);
                 Control.Dock = DockStyle.Fill;
-                Control.RenderOptions.DrawWireframe = false;
                 Control.Pitch = PCModelViewConstants.Pitch;
                 Control.FrameTick += OnFrameTick;
                 Control.LightDirection = PCModelViewConstants.OutdoorLightDirection;
