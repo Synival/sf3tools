@@ -16,12 +16,12 @@ namespace CommonLib.TexturePacker {
             IAnimatableTexture texture,
             Dictionary<int, ModelTexturePackerEdge> edges
         ) {
-            Strategy = strategy;
-            Face     = face;
-            Texture  = texture;
+            Strategy  = strategy;
+            Face      = face;
+            Texture   = texture;
             TriangleCorner = DetermineTriangulation();
-            Rotation = DetermineRotation();
-            Flip     = DetermineFlip();
+            _rotation = DetermineRotation();
+            Flip      = DetermineFlip();
 
             var faceEdges = ModelTexturePackerEdge.FromFace(face);
             Edges = new HashSet<ModelTexturePackerEdge>();
@@ -106,14 +106,27 @@ namespace CommonLib.TexturePacker {
         public readonly VECTOR[] Vertices;
         public readonly float FaceArea;
         public readonly float TexelDensity;
-        public readonly TextureRotateType Rotation;
+
+        private TextureRotateType _rotation;
+        public TextureRotateType Rotation {
+            get => _rotation;
+            set {
+                if (_rotation != value) {
+                    if (((int) _rotation - (int) value + 4) % 2 == 1)
+                        (TexWidth, TexHeight) = (TexHeight, TexWidth);
+                    _rotation = value;
+                    UpdateRectangles();
+                }
+            }
+        }
+
         public readonly TextureFlipType Flip;
         public int Padding => Math.Max(1, (int) (AvgTexSide / Math.Max(1.0f - (1.0f - RelativeTexelDensity) * 0.25f, 0.125f) - AvgTexSide));
 
         public readonly HashSet<ModelTexturePackerEdge> Edges;
         public readonly HashSet<ModelTexturePackerEdge> ConnectedEdges = new HashSet<ModelTexturePackerEdge>();
-        public readonly int TexWidth;
-        public readonly int TexHeight;
+        public int TexWidth { get; private set; }
+        public int TexHeight { get; private set; }
 
         public int Score { get; set; }
 
