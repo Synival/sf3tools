@@ -43,6 +43,12 @@ namespace CommonLib.TexturePacker {
             TexelDensity = TexSize / FaceArea;
 
             UpdateRectangles();
+
+            var normal = TriangleCorner.HasValue
+                ? VectorUtils.GetTriangleNormal(PolygonUtils.GetDegenerateQuadPoints(Vertices, TriangleCorner.Value))
+                : VectorUtils.GetQuadNormal(Vertices, CornerType.TopLeft);
+            var dot = VECTOR.Dot(normal, new VECTOR(0, 0, -1));
+            FrontFacingScore = (dot + 1.0f) * 0.5f;
         }
 
         public override string ToString()
@@ -63,20 +69,10 @@ namespace CommonLib.TexturePacker {
 
         private TextureRotateType DetermineRotation() {
             var points = Face.VertexIndices.Select(x => Strategy.Model.Vertices[x]).ToArray();
-
             EdgeType? GetEdge() {
-                switch (TriangleCorner) {
-                    case CornerType.TopRight:    /* 3 == 0 */
-                        return PolygonUtils.GetTopEdgeOrientationForSGLTriangle(new VECTOR[] { points[0], points[1], points[2] });
-                    case CornerType.BottomRight: /* 0 == 1 */
-                        return PolygonUtils.GetTopEdgeOrientationForSGLTriangle(new VECTOR[] { points[1], points[2], points[3] });
-                    case CornerType.BottomLeft:  /* 1 == 2 */
-                        return PolygonUtils.GetTopEdgeOrientationForSGLTriangle(new VECTOR[] { points[0], points[2], points[3] });
-                    case CornerType.TopLeft:     /* 2 == 3 */
-                        return PolygonUtils.GetTopEdgeOrientationForSGLTriangle(new VECTOR[] { points[0], points[1], points[3] });
-                    default:
-                        return PolygonUtils.GetTopEdgeOrientationForSGLQuad(points);
-                }
+                return TriangleCorner.HasValue
+                    ?  PolygonUtils.GetTopEdgeOrientationForSGLTriangle(PolygonUtils.GetDegenerateQuadPoints(points, TriangleCorner.Value))
+                    :  PolygonUtils.GetTopEdgeOrientationForSGLQuad(points);
             }
 
             return ((TextureRotateType) GetEdge()).Reverse();
@@ -147,5 +143,6 @@ namespace CommonLib.TexturePacker {
         public Rectangle OuterRect { get; private set; }
         public CornerType? TriangleCorner { get; }
         public bool IsFittedTriangle { get; set; }
+        public readonly float FrontFacingScore;
     }
 }

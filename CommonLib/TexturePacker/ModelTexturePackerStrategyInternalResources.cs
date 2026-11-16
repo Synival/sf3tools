@@ -16,8 +16,8 @@ namespace CommonLib.TexturePacker {
             => FacesToPlace.Add(face);
 
         public ModelTexturePackerFaceNode GetFirstFaceToPlace() {
-            // Get the largest non-triangle followed by the largest triangle.
-            var orderedBySize = FacesToPlace.OrderByDescending(x => x.TexSize).ToArray();
+            // Get the largest non-triangle followed by the largest triangle. Double the score if the normal is front-facing.
+            var orderedBySize = FacesToPlace.OrderByDescending(x => x.TexSize * (x.FrontFacingScore + 1.0f)).ToArray();
             var nonTriangle = orderedBySize.FirstOrDefault(x => !x.TriangleCorner.HasValue);
             return nonTriangle ?? orderedBySize.FirstOrDefault();
         }

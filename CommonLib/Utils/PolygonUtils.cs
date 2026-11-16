@@ -209,5 +209,26 @@ namespace CommonLib.Utils {
             else
                 return null;
         }
+
+        public static VECTOR[] GetDegenerateQuadPoints(VECTOR[] vertices, EdgeType degenerateEdge)
+            => GetDegenerateQuadPoints(vertices, (CornerType) (((int) degenerateEdge + 2) % 4));
+
+        public static VECTOR[] GetDegenerateQuadPoints(VECTOR[] vertices, CornerType rightAngleCorner) {
+            if (vertices.Length != 4)
+                throw new ArgumentException($"{nameof(vertices)} must have 4 vertices");
+
+            switch (rightAngleCorner) {
+                case CornerType.TopRight:    /* 3 == 0 */
+                    return new VECTOR[] { vertices[0], vertices[1], vertices[2] };
+                case CornerType.BottomRight: /* 0 == 1 */
+                    return new VECTOR[] { vertices[1], vertices[2], vertices[3] };
+                case CornerType.BottomLeft:  /* 1 == 2 */
+                    return new VECTOR[] { vertices[0], vertices[2], vertices[3] };
+                case CornerType.TopLeft:     /* 2 == 3 */
+                    return new VECTOR[] { vertices[0], vertices[1], vertices[3] };
+                default:
+                    throw new ArgumentException(nameof(rightAngleCorner));
+            }
+        }
     }
 }
