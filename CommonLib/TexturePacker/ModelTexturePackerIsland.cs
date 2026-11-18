@@ -185,7 +185,12 @@ namespace CommonLib.TexturePacker {
                                     }
                                     throw new InvalidOperationException($"One of those should have worked!");
                                 };
-                                newRot = GetFittingRotate();
+
+                                var fittingRot = GetFittingRotate();
+                                if (fittingRot != connectedFace.Rotation) {
+                                    newRot = fittingRot;
+                                    score += 1_000;
+                                }
 
                                 isFitted = true;
                             }
@@ -204,8 +209,10 @@ namespace CommonLib.TexturePacker {
 
                                 var connectedTriCorner = GetTriangleCorner(connectedFace.TriangleCorner.Value, connectedFace.Rotation, connectedFace.Flip);
                                 var dir = EdgeRotateDir(connectedTriCorner, placedEdge);
-                                if (dir != 0)
+                                if (dir != 0) {
+                                    score += 1_000;
                                     newRot = (TextureRotateType) ((((int) connectedFace.Rotation) + 4 + dir) % 4);
+                                }
                             }
                         }
 

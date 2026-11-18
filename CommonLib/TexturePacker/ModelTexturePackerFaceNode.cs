@@ -64,7 +64,9 @@ namespace CommonLib.TexturePacker {
 
         private CornerType? DetermineTriangulation() {
             var edge = PolygonUtils.FindQuadDegenerateEdge(Face.VertexIndices.ToArray());
-            return edge.HasValue ? ((CornerType) (((int) edge.Value + 2) % 4)) : (CornerType?) null;
+            if (!edge.HasValue)
+                return null;
+            return (CornerType) (((int) edge.Value + 2) % 4);
         }
 
         private TextureRotateType DetermineRotation() {
