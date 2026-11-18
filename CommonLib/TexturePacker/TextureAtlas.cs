@@ -290,18 +290,32 @@ namespace CommonLib.TexturePacker {
                     // TODO: horizontal expansion!
                     var quadUV = TextureUtils.DetriangulateUVCoordinates(rightAngleCorner, expandVertically: true, triUV);
 
-                    var xFrom  = (int) Math.Round(quadUV.X * (dataWidth - 1));
-                    var yFrom  = (int) Math.Round(quadUV.Y * (dataHeight - 1));
-                    xyFrom = (yFrom * dataWidth + xFrom) * c_bitmapBpp;
+                    var xFrom = quadUV.X * (dataWidth - 1);
+                    var yFrom = quadUV.Y * (dataHeight - 1);
 
-                    if (xFrom < 0 || yFrom < 0 || xFrom >= dataWidth || yFrom >= dataHeight) {
+                    if (xFrom <= -1 || yFrom <= -1 || xFrom >= dataWidth || yFrom >= dataHeight || float.IsNaN(quadUV.X) || float.IsNaN(quadUV.Y)) {
                         for (int i = 0; i < c_bitmapBpp; i++)
                             newImageData[xyTo++] = 0;
                         continue;
                     }
                     else {
-                        for (int i = 0; i < c_bitmapBpp; i++)
-                            newImageData[xyTo++] = imageData[xyFrom++];
+                        xFrom = MathHelpers.Clamp(xFrom, 0, dataWidth - 1);
+                        yFrom = MathHelpers.Clamp(yFrom, 0, dataHeight - 1);
+
+                        var xyFromX1Y1 = (int) (Math.Floor(yFrom) * dataWidth + Math.Floor(xFrom)) * c_bitmapBpp;
+                        var xyFromX2Y1 = (int) (Math.Floor(yFrom) * dataWidth + Math.Ceiling(xFrom)) * c_bitmapBpp;
+                        var xyFromX1Y2 = (int) (Math.Ceiling(yFrom) * dataWidth + Math.Floor(xFrom)) * c_bitmapBpp;
+                        var xyFromX2Y2 = (int) (Math.Ceiling(yFrom) * dataWidth + Math.Ceiling(xFrom)) * c_bitmapBpp;
+
+                        var interpX = xFrom - Math.Floor(xFrom);
+                        var interpY = yFrom - Math.Floor(yFrom);
+
+                        for (int i = 0; i < c_bitmapBpp; i++) {
+                            var valY1 = ((1.0f - interpX) * imageData[xyFromX1Y1++]) + interpX * imageData[xyFromX2Y1++];
+                            var valY2 = ((1.0f - interpX) * imageData[xyFromX1Y2++]) + interpX * imageData[xyFromX2Y2++];
+                            var val = ((1.0f - interpY) * valY1) + interpY * valY2;
+                            newImageData[xyTo++] = (byte) val;
+                        }
                     }
                 }
             }
