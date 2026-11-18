@@ -10,6 +10,7 @@ using System.Linq;
 using System.Numerics;
 using CommonLib.Imaging;
 using CommonLib.Types;
+using CommonLib.Utils;
 using static CommonLib.Types.CornerTypeConsts;
 using static CommonLib.Utils.MemoryUtils;
 
@@ -281,19 +282,15 @@ namespace CommonLib.TexturePacker {
             var xyFrom = 0;
             for (var y = 0; y < dataHeight; y++) {
                 for (var x = 0; x < dataWidth; x++) {
-                    var triU = x / (float) (dataWidth - 1);
-                    var triV = y / (float) (dataHeight - 1);
+                    var triUV = new Vector2(
+                        x / (float) (dataWidth - 1),
+                        y / (float) (dataHeight - 1)
+                    );
 
-                    float quadU = 0f, quadV = 0f;
-                    switch (rightAngleCorner) {
-                        case CornerType.TopRight:    quadU = triU;        quadV = triV           / Math.Max(0.001f, triU);      break;
-                        case CornerType.BottomRight: quadU = triU;        quadV = (triV-1f+triU) / Math.Max(0.001f, triU);      break;
-                        case CornerType.BottomLeft:  quadU = triV;        quadV = (triV-triU)    / Math.Max(0.001f, triV);      break;
-                        case CornerType.TopLeft:     quadU = triU + triV; quadV = triV           / Math.Max(0.001f, triU+triV); break;
-                    }
+                    var quadUV = TextureUtils.DetriangulateUVCoordinates(rightAngleCorner, triUV);
 
-                    var xFrom  = (int) Math.Round(quadU * (dataWidth - 1));
-                    var yFrom  = (int) Math.Round(quadV * (dataHeight - 1));
+                    var xFrom  = (int) Math.Round(quadUV.X * (dataWidth - 1));
+                    var yFrom  = (int) Math.Round(quadUV.Y * (dataHeight - 1));
                     xyFrom = (yFrom * dataWidth + xFrom) * c_bitmapBpp;
 
                     if (xFrom < 0 || yFrom < 0 || xFrom >= dataWidth || yFrom >= dataHeight) {
