@@ -287,7 +287,8 @@ namespace CommonLib.TexturePacker {
                         y / (float) (dataHeight - 1)
                     );
 
-                    var quadUV = TextureUtils.DetriangulateUVCoordinates(rightAngleCorner, triUV);
+                    // TODO: horizontal expansion!
+                    var quadUV = TextureUtils.DetriangulateUVCoordinates(rightAngleCorner, expandVertically: true, triUV);
 
                     var xFrom  = (int) Math.Round(quadUV.X * (dataWidth - 1));
                     var yFrom  = (int) Math.Round(quadUV.Y * (dataHeight - 1));

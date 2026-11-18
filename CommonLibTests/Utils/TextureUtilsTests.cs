@@ -25,7 +25,7 @@ namespace CommonLib.Tests.Utils {
         }
 
         [TestMethod]
-        public void DetriangulateUVCoordinates_WithTL_ProducesExpectedUVs() {
+        public void DetriangulateUVCoordinates_WithTL_ExpandVertically_ProducesExpectedUVs() {
             var corner = CornerType.TopLeft;
             var testCases = new TriangulateUVCoordinatesTestCase[] {
                 new TriangulateUVCoordinatesTestCase(corner, (0.0f, 0.0f), (0.0f, 0.0f)),
@@ -37,11 +37,11 @@ namespace CommonLib.Tests.Utils {
                 new TriangulateUVCoordinatesTestCase(corner, (0.50f, 0.25f), (0.50f, 0.50f)),
                 new TriangulateUVCoordinatesTestCase(corner, (0.25f, 0.50f), (0.25f, 0.6667f)),
             };
-            TestCase.Run(testCases, tc => AreEqualEnough(tc.Expected, TextureUtils.DetriangulateUVCoordinates(tc.Corner, tc.Input), tc.Name));
+            TestCase.Run(testCases, tc => AreEqualEnough(tc.Expected, TextureUtils.DetriangulateUVCoordinates(tc.Corner, true, tc.Input), tc.Name));
         }
 
         [TestMethod]
-        public void DetriangulateUVCoordinates_WithTR_ProducesExpectedUVs() {
+        public void DetriangulateUVCoordinates_WithTR_ExpandVertically_ProducesExpectedUVs() {
             var corner = CornerType.TopRight;
             var testCases = new TriangulateUVCoordinatesTestCase[] {
                 new TriangulateUVCoordinatesTestCase(corner, (0.0f, 0.0f), (0.0f, 0.0f)),
@@ -53,11 +53,11 @@ namespace CommonLib.Tests.Utils {
                 new TriangulateUVCoordinatesTestCase(corner, (0.50f, 0.25f), (0.50f, 0.50f)),
                 new TriangulateUVCoordinatesTestCase(corner, (0.75f, 0.50f), (0.75f, 0.6667f)),
             };
-            TestCase.Run(testCases, tc => AreEqualEnough(tc.Expected, TextureUtils.DetriangulateUVCoordinates(tc.Corner, tc.Input), tc.Name));
+            TestCase.Run(testCases, tc => AreEqualEnough(tc.Expected, TextureUtils.DetriangulateUVCoordinates(tc.Corner, true, tc.Input), tc.Name));
         }
 
         [TestMethod]
-        public void DetriangulateUVCoordinates_WithBL_ProducesExpectedUVs() {
+        public void DetriangulateUVCoordinates_WithBL_ExpandVertically_ProducesExpectedUVs() {
             var corner = CornerType.BottomLeft;
             var testCases = new TriangulateUVCoordinatesTestCase[] {
                 new TriangulateUVCoordinatesTestCase(corner, (0.0f, 0.0f), (0.0f, 0.0f)),
@@ -69,11 +69,11 @@ namespace CommonLib.Tests.Utils {
                 new TriangulateUVCoordinatesTestCase(corner, (0.50f, 0.75f), (0.50f, 0.50f)),
                 new TriangulateUVCoordinatesTestCase(corner, (0.25f, 0.50f), (0.25f, 0.3333f)),
             };
-            TestCase.Run(testCases, tc => AreEqualEnough(tc.Expected, TextureUtils.DetriangulateUVCoordinates(tc.Corner, tc.Input), tc.Name));
+            TestCase.Run(testCases, tc => AreEqualEnough(tc.Expected, TextureUtils.DetriangulateUVCoordinates(tc.Corner, true, tc.Input), tc.Name));
         }
 
         [TestMethod]
-        public void DetriangulateUVCoordinates_WithBR_ProducesExpectedUVs() {
+        public void DetriangulateUVCoordinates_WithBR_ExpandVertically_ProducesExpectedUVs() {
             var corner = CornerType.BottomRight;
             var testCases = new TriangulateUVCoordinatesTestCase[] {
                 new TriangulateUVCoordinatesTestCase(corner, (0.0f, 0.0f), (0.0f, float.NaN)),
@@ -85,7 +85,71 @@ namespace CommonLib.Tests.Utils {
                 new TriangulateUVCoordinatesTestCase(corner, (0.50f, 0.75f), (0.50f, 0.50f)),
                 new TriangulateUVCoordinatesTestCase(corner, (0.75f, 0.50f), (0.75f, 0.3333f)),
             };
-            TestCase.Run(testCases, tc => AreEqualEnough(tc.Expected, TextureUtils.DetriangulateUVCoordinates(tc.Corner, tc.Input), tc.Name));
+            TestCase.Run(testCases, tc => AreEqualEnough(tc.Expected, TextureUtils.DetriangulateUVCoordinates(tc.Corner, true, tc.Input), tc.Name));
+        }
+
+        [TestMethod]
+        public void DetriangulateUVCoordinates_WithTL_ExpandHorizontally_ProducesExpectedUVs() {
+            var corner = CornerType.TopLeft;
+            var testCases = new TriangulateUVCoordinatesTestCase[] {
+                new TriangulateUVCoordinatesTestCase(corner, (0.0f, 0.0f), (0.0f, 0.0f)),
+                new TriangulateUVCoordinatesTestCase(corner, (1.0f, 0.0f), (1.0f, 0.0f)),
+                new TriangulateUVCoordinatesTestCase(corner, (1.0f, 1.0f), (float.NaN, 1.0f)),
+                new TriangulateUVCoordinatesTestCase(corner, (0.0f, 1.0f), (0.0f, 1.0f)),
+
+                new TriangulateUVCoordinatesTestCase(corner, (0.50f, 0.50f), (1.00f, 0.50f)),
+                new TriangulateUVCoordinatesTestCase(corner, (0.25f, 0.50f), (0.50f, 0.50f)),
+                new TriangulateUVCoordinatesTestCase(corner, (0.50f, 0.25f), (0.6667f, 0.25f)),
+            };
+            TestCase.Run(testCases, tc => AreEqualEnough(tc.Expected, TextureUtils.DetriangulateUVCoordinates(tc.Corner, false, tc.Input), tc.Name));
+        }
+
+        [TestMethod]
+        public void DetriangulateUVCoordinates_WithTR_ExpandHorizontally_ProducesExpectedUVs() {
+            var corner = CornerType.TopRight;
+            var testCases = new TriangulateUVCoordinatesTestCase[] {
+                new TriangulateUVCoordinatesTestCase(corner, (0.0f, 0.0f), (0.0f, 0.0f)),
+                new TriangulateUVCoordinatesTestCase(corner, (1.0f, 0.0f), (1.0f, 0.0f)),
+                new TriangulateUVCoordinatesTestCase(corner, (1.0f, 1.0f), (1.0f, 1.0f)),
+                new TriangulateUVCoordinatesTestCase(corner, (0.0f, 1.0f), (float.NaN, 1.0f)),
+
+                new TriangulateUVCoordinatesTestCase(corner, (0.50f, 0.50f), (0.00f, 0.50f)),
+                new TriangulateUVCoordinatesTestCase(corner, (0.75f, 0.50f), (0.50f, 0.50f)),
+                new TriangulateUVCoordinatesTestCase(corner, (0.50f, 0.25f), (0.3333f, 0.25f)),
+            };
+            TestCase.Run(testCases, tc => AreEqualEnough(tc.Expected, TextureUtils.DetriangulateUVCoordinates(tc.Corner, false, tc.Input), tc.Name));
+        }
+
+        [TestMethod]
+        public void DetriangulateUVCoordinates_WithBL_ExpandHorizontally_ProducesExpectedUVs() {
+            var corner = CornerType.BottomLeft;
+            var testCases = new TriangulateUVCoordinatesTestCase[] {
+                new TriangulateUVCoordinatesTestCase(corner, (0.0f, 0.0f), (0.0f, 0.0f)),
+                new TriangulateUVCoordinatesTestCase(corner, (1.0f, 0.0f), (float.NaN, 0.0f)),
+                new TriangulateUVCoordinatesTestCase(corner, (1.0f, 1.0f), (1.0f, 1.0f)),
+                new TriangulateUVCoordinatesTestCase(corner, (0.0f, 1.0f), (0.0f, 1.0f)),
+
+                new TriangulateUVCoordinatesTestCase(corner, (0.50f, 0.50f), (1.00f, 0.50f)),
+                new TriangulateUVCoordinatesTestCase(corner, (0.25f, 0.50f), (0.50f, 0.50f)),
+                new TriangulateUVCoordinatesTestCase(corner, (0.50f, 0.75f), (0.6667f, 0.75f)),
+            };
+            TestCase.Run(testCases, tc => AreEqualEnough(tc.Expected, TextureUtils.DetriangulateUVCoordinates(tc.Corner, false, tc.Input), tc.Name));
+        }
+
+        [TestMethod]
+        public void DetriangulateUVCoordinates_WithBR_ExpandHorizontally_ProducesExpectedUVs() {
+            var corner = CornerType.BottomRight;
+            var testCases = new TriangulateUVCoordinatesTestCase[] {
+                new TriangulateUVCoordinatesTestCase(corner, (0.0f, 0.0f), (float.NaN, 0.0f)),
+                new TriangulateUVCoordinatesTestCase(corner, (1.0f, 0.0f), (1.0f, 0.0f)),
+                new TriangulateUVCoordinatesTestCase(corner, (1.0f, 1.0f), (1.0f, 1.0f)),
+                new TriangulateUVCoordinatesTestCase(corner, (0.0f, 1.0f), (0.0f, 1.0f)),
+
+                new TriangulateUVCoordinatesTestCase(corner, (0.50f, 0.50f), (0.00f, 0.50f)),
+                new TriangulateUVCoordinatesTestCase(corner, (0.75f, 0.50f), (0.50f, 0.50f)),
+                new TriangulateUVCoordinatesTestCase(corner, (0.50f, 0.75f), (0.3333f, 0.75f)),
+            };
+            TestCase.Run(testCases, tc => AreEqualEnough(tc.Expected, TextureUtils.DetriangulateUVCoordinates(tc.Corner, false, tc.Input), tc.Name));
         }
     }
 }

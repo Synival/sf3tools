@@ -16,5 +16,15 @@
                 default:                         return TextureFlipType.NoFlip;
             }
         }
+
+        public static TextureFlipType FlipV(this TextureFlipType type) {
+            switch (type) {
+                case TextureFlipType.NoFlip:     return TextureFlipType.Vertical;
+                case TextureFlipType.Horizontal: return TextureFlipType.Both;
+                case TextureFlipType.Vertical:   return TextureFlipType.NoFlip;
+                case TextureFlipType.Both:       return TextureFlipType.Horizontal;
+                default:                         return TextureFlipType.NoFlip;
+            }
+        }
     }
 }
