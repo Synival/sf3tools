@@ -119,7 +119,7 @@ namespace CommonLib.TexturePacker {
         }
 
         public readonly TextureFlipType Flip;
-        public int Padding => Math.Max(1, (int) (AvgTexSide / Math.Max(1.0f - (1.0f - RelativeTexelDensity) * 0.25f, 0.125f) - AvgTexSide));
+        public int Padding => 1; // Math.Max(1, (int) (AvgTexSide / Math.Max(1.0f - (1.0f - RelativeTexelDensity) * 0.125f, 0.125f) - AvgTexSide));
 
         public readonly HashSet<ModelTexturePackerEdge> Edges;
         public readonly HashSet<ModelTexturePackerEdge> ConnectedEdges = new HashSet<ModelTexturePackerEdge>();

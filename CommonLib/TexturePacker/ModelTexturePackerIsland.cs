@@ -120,6 +120,9 @@ namespace CommonLib.TexturePacker {
                     var placedEdgeLowToHigh = placedEdge1.HasValue;
                     var placedEdge = (placedEdge1 ?? placedEdge2.Value).FlipH();
 
+                    var edgesAreVertical = (placedEdge == EdgeType.Left || placedEdge == EdgeType.Right);
+                    var dimensions1 = edgesAreVertical ? placedFace.OuterRect.Height : placedFace.OuterRect.Width;
+
                     foreach (var connectedFace in connectedEdge.ConnectedFaces) {
                         // Face can't be connected to itself. Skip.
                         if (connectedFace == placedFace)
@@ -141,7 +144,11 @@ namespace CommonLib.TexturePacker {
                         // Looks like we can try this! Calculate the score for the connection. Try to place the closest vert from the island center, penalizing vertical distance.
                         // We want the *lowest* score to have highest priority, so it's a bit inverted.
                         var idealPos = GetIdealFaceNodePosition(placedFace, placedEdge, connectedFace);
-                        var score = (int) new Vector2(idealPos.X, idealPos.Y * 3).Length();
+                        var score = (int) new Vector2(idealPos.X, idealPos.Y).Length();
+
+                        var dimensions2 = edgesAreVertical ? connectedFace.OuterRect.Height : connectedFace.OuterRect.Width;
+                        var dimensionFit = (dimensions1 > dimensions2) ? ((float) dimensions2 / dimensions1) : ((float) dimensions1 / dimensions2);
+                        score += (int) (100f * (1.00f - dimensionFit));
 
                         if (connectedFace.TriangleCorner.HasValue)
                             score += 2_500;
