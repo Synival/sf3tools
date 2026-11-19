@@ -19,8 +19,15 @@ namespace CommonLib.TexturePacker {
             Strategy  = strategy;
             Face      = face;
             Texture   = texture;
-            TriangleCorner = DetermineTriangulation();
-            _rotation = DetermineRotation();
+
+            var indices = Face.VertexIndices.ToArray();
+
+            TriangleEdge = DetermineTriangleEdge(indices);
+            VertexIndices = TriangleEdge.HasValue ? PolygonUtils.GetDegenerateQuadIndices(indices, TriangleEdge.Value) : indices;
+            Vertices = VertexIndices.Select(x => (x >= 0 && x < modelVertices.Length) ? modelVertices[x] : new VECTOR()).ToArray();
+
+            TriangleCorner = DetermineTriangleCorner(TriangleEdge);
+            _rotation = DetermineRotation(TriangleEdge);
             Flip      = DetermineFlip();
 
             var faceEdges = ModelTexturePackerEdge.FromFace(face);
@@ -38,17 +45,16 @@ namespace CommonLib.TexturePacker {
             TexSize = TexWidth * TexHeight;
             AvgTexSide = (float) Math.Sqrt(TexSize);
 
-            Vertices = Face.VertexIndices.Select(x => (x >= 0 && x < modelVertices.Length) ? modelVertices[x] : new VECTOR()).ToArray();
             FaceArea = PolygonUtils.Area(Vertices);
             TexelDensity = TexSize / FaceArea;
 
             UpdateRectangles();
 
-            var normal = TriangleCorner.HasValue
-                ? VectorUtils.GetTriangleNormal(PolygonUtils.GetDegenerateQuadPoints(Vertices, TriangleCorner.Value))
+            var normal = TriangleEdge.HasValue
+                ? VectorUtils.GetTriangleNormal(Vertices)
                 : VectorUtils.GetQuadNormal(Vertices, CornerType.TopLeft);
             var dot = VECTOR.Dot(normal, new VECTOR(0, 0, -1));
-            FrontFacingScore = (dot + 1.0f) * 0.5f;
+            FrontFacingScore = Math.Abs(dot);
         }
 
         public override string ToString()
@@ -62,19 +68,20 @@ namespace CommonLib.TexturePacker {
             UpdateRectangles();
         }
 
-        private CornerType? DetermineTriangulation() {
-            var edge = PolygonUtils.FindQuadDegenerateEdge(Face.VertexIndices.ToArray());
+        private EdgeType? DetermineTriangleEdge(int[] indices)
+            => PolygonUtils.FindQuadDegenerateEdge(indices);
+
+        private CornerType? DetermineTriangleCorner(EdgeType? edge) {
             if (!edge.HasValue)
                 return null;
             return (CornerType) (((int) edge.Value + 2) % 4);
         }
 
-        private TextureRotateType DetermineRotation() {
-            var points = Face.VertexIndices.Select(x => Strategy.Model.Vertices[x]).ToArray();
+        private TextureRotateType DetermineRotation(EdgeType? edge) {
             EdgeType? GetEdge() {
-                return TriangleCorner.HasValue
-                    ?  PolygonUtils.GetTopEdgeOrientationForSGLTriangle(PolygonUtils.GetDegenerateQuadPoints(points, TriangleCorner.Value))
-                    :  PolygonUtils.GetTopEdgeOrientationForSGLQuad(points);
+                return edge.HasValue
+                    ?  PolygonUtils.GetTopEdgeOrientationForSGLTriangle(Vertices)
+                    :  PolygonUtils.GetTopEdgeOrientationForSGLQuad(Vertices);
             }
 
             return ((TextureRotateType) GetEdge()).Reverse();
@@ -101,6 +108,7 @@ namespace CommonLib.TexturePacker {
         public readonly int TexSize;
         public readonly float AvgTexSide;
 
+        public readonly int[] VertexIndices;
         public readonly VECTOR[] Vertices;
         public readonly float FaceArea;
         public readonly float TexelDensity;
@@ -143,6 +151,7 @@ namespace CommonLib.TexturePacker {
         public int Y { get; private set; }
         public Rectangle InnerRect { get; private set; }
         public Rectangle OuterRect { get; private set; }
+        public EdgeType? TriangleEdge { get; }
         public CornerType? TriangleCorner { get; }
         public ModelTexturePackerFaceNode TriangleFittedTo { get; set; }
         public ModelTexturePackerFaceNode TriangleFittedFrom { get; set; }

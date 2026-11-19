@@ -181,8 +181,16 @@ namespace CommonLib.Utils {
         }
 
         public static float Area(VECTOR[] vertices) {
-            if (vertices.Length != 4)
-                throw new ArgumentException($"{nameof(vertices)} must have 4 vertices");
+            if (vertices.Length != 3 && vertices.Length != 4)
+                throw new ArgumentException($"{nameof(vertices)} must have 3 or 4 vertices");
+
+            // Triangle area is simpler.
+            if (vertices.Length == 3) {
+                VECTOR ab = vertices[1] - vertices[0];
+                VECTOR ac = vertices[2] - vertices[0];
+                var crossProduct = VECTOR.Cross(ab, ac);
+                return 0.5f * crossProduct.GetLength();
+            }
 
             // Lazy method to calculate the area of the quad.
             // It's an average of the sum of triangle areas for both possible subdivisions of the quad.
@@ -210,25 +218,47 @@ namespace CommonLib.Utils {
                 return null;
         }
 
-        public static VECTOR[] GetDegenerateQuadPoints(VECTOR[] vertices, EdgeType degenerateEdge)
-            => GetDegenerateQuadPoints(vertices, (CornerType) (((int) degenerateEdge + 2) % 4));
+        public static int[] GetDegenerateQuadIndices(EdgeType degenerateEdge)
+            => GetDegenerateQuadIndices((CornerType) (((int) degenerateEdge + 2) % 4));
 
-        public static VECTOR[] GetDegenerateQuadPoints(VECTOR[] vertices, CornerType rightAngleCorner) {
-            if (vertices.Length != 4)
-                throw new ArgumentException($"{nameof(vertices)} must have 4 vertices");
+        public static int[] GetDegenerateQuadIndices(int[] indices, EdgeType degenerateEdge)
+            => GetDegenerateQuadIndices(indices, (CornerType) (((int) degenerateEdge + 2) % 4));
 
+        private static readonly int[] c_standardVertices = new int[] { 0, 1, 2, 3 };
+        public static int[] GetDegenerateQuadIndices(CornerType rightAngleCorner)
+            => GetDegenerateQuadIndices(c_standardVertices, rightAngleCorner);
+
+        public static int[] GetDegenerateQuadIndices(int[] indices, CornerType rightAngleCorner) {
             switch (rightAngleCorner) {
                 case CornerType.TopRight:    /* 3 == 0 */
-                    return new VECTOR[] { vertices[0], vertices[1], vertices[2] };
+                    return new int[] { indices[0], indices[1], indices[2] };
                 case CornerType.BottomRight: /* 0 == 1 */
-                    return new VECTOR[] { vertices[1], vertices[2], vertices[3] };
+                    return new int[] { indices[1], indices[2], indices[3] };
                 case CornerType.BottomLeft:  /* 1 == 2 */
-                    return new VECTOR[] { vertices[0], vertices[2], vertices[3] };
+                    return new int[] { indices[0], indices[2], indices[3] };
                 case CornerType.TopLeft:     /* 2 == 3 */
-                    return new VECTOR[] { vertices[0], vertices[1], vertices[3] };
+                    return new int[] { indices[0], indices[1], indices[3] };
                 default:
                     throw new ArgumentException(nameof(rightAngleCorner));
             }
+        }
+
+        public static VECTOR[] GetDegenerateQuadPoints(VECTOR[] vertices, EdgeType degenerateEdge)
+            => GetDegenerateQuadPoints(vertices, (CornerType) (((int) degenerateEdge + 2) % 4));
+
+        public static VECTOR[] GetDegenerateQuadPoints(VECTOR[] vertices, int[] quadIndices, EdgeType degenerateEdge)
+            => GetDegenerateQuadPoints(vertices, quadIndices, (CornerType) (((int) degenerateEdge + 2) % 4));
+
+        public static VECTOR[] GetDegenerateQuadPoints(VECTOR[] vertices, CornerType rightAngleCorner)
+            => GetDegenerateQuadPoints(vertices, c_standardVertices, rightAngleCorner);
+
+        public static VECTOR[] GetDegenerateQuadPoints(VECTOR[] vertices, int[] quadIndices, CornerType rightAngleCorner) {
+            if (vertices.Length != 4)
+                throw new ArgumentException($"{nameof(vertices)} must have 4 vertices");
+            if (quadIndices.Length != 4)
+                throw new ArgumentException($"{nameof(vertices)} must have 4 indices");
+
+            return new VECTOR[] { vertices[quadIndices[0]], vertices[quadIndices[1]], vertices[quadIndices[2]] };
         }
     }
 }
