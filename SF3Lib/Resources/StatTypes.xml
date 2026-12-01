@@ -20,6 +20,6 @@
     <item value="0x11" name="Spell" />
     <item value="0x12" name="Special" />
     <item value="0x13" name="Crit" />
-    <item value="0x14" name="Count" />
+    <item value="0x14" name="Counter" />
     <item value="0x15" name="CurseRes" />
 </items>

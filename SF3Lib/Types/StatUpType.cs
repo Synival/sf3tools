@@ -25,7 +25,7 @@ namespace SF3.Types {
         [EnumDisplayName("Spell")]       Spell      = 0x11,
         [EnumDisplayName("Special")]     Special    = 0x12,
         [EnumDisplayName("Crit")]        Crit       = 0x13,
-        [EnumDisplayName("Count")]       Count      = 0x14,
-        [EnumDisplayName("CurseRes")]    CurseRes   = 0x15,
+        [EnumDisplayName("Counter")]     Counter    = 0x14,
+        [EnumDisplayName("Curse Res")]   CurseRes   = 0x15,
     }
 }
