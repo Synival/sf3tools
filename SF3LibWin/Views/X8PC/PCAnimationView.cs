@@ -28,6 +28,7 @@ namespace SF3.Win.Views.X8PC {
                 Control.LightDirection = PCModelViewConstants.OutdoorLightDirection;
                 Control.LightPalette = PCModelViewConstants.DaytimePalette;
                 Control.Yaw = 30;
+                Control.AutoRotate = false;
                 Control.BackgroundColor = _backgroundColor;
                 Control.Update(_polyChar, _instances);
             }

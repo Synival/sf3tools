@@ -96,6 +96,9 @@ namespace SF3.Win.Controls {
                 _timer?.Dispose();
                 _timer = null;
             };
+
+            Yaw = GlobalYaw;
+            _lastKnownGlobalYaw = GlobalYaw;
         }
 
         /// <summary>
@@ -136,7 +139,7 @@ namespace SF3.Win.Controls {
         protected override void OnMouseDown(MouseEventArgs e) {
             base.OnMouseMove(e);
             if (e.Button.HasFlag(MouseButtons.Left))
-                _lastMousePos = new Point(e.X, e.Y);
+                _lastDragPos = new Point(e.X, e.Y);
         }
 
         protected override void OnMouseWheel(MouseEventArgs e) {
@@ -148,18 +151,22 @@ namespace SF3.Win.Controls {
         protected override void OnMouseUp(MouseEventArgs e) {
             base.OnMouseMove(e);
             if (e.Button.HasFlag(MouseButtons.Left))
-                _lastMousePos = null;
+                _lastDragPos = null;
         }
 
         protected override void OnMouseMove(MouseEventArgs e) {
             base.OnMouseMove(e);
-            if (e.Button.HasFlag(MouseButtons.Left) && _lastMousePos.HasValue) {
-                if (Yaw.HasValue)
-                    Yaw = MathHelpers.ActualMod(Yaw.Value - (e.X - _lastMousePos.Value.X) * 0.5f, 360);
-                Pitch = MathHelpers.ActualMod(Pitch - (e.Y - _lastMousePos.Value.Y) * 0.5f, 360);
+            if (e.Button.HasFlag(MouseButtons.Left) && _lastDragPos.HasValue) {
+                Yaw = MathHelpers.ActualMod(Yaw - (e.X - _lastDragPos.Value.X) * 0.5f, 360);
+                Pitch = MathHelpers.ActualMod(Pitch - (e.Y - _lastDragPos.Value.Y) * 0.5f, 360);
 
-                _lastMousePos = new Point(e.X, e.Y);
+                _lastDragPos = new Point(e.X, e.Y);
             }
+        }
+
+        protected override void OnDoubleClick(EventArgs e) {
+            base.OnDoubleClick(e);
+            AutoRotate ^= true;
         }
 
         private void UpdateProjectionMatrix() {
@@ -183,7 +190,7 @@ namespace SF3.Win.Controls {
                 _lighting.Update(LightPalette, null);
 
             var lightPos = LightDirection.Normalized()
-                * Matrix3.CreateRotationY(MathHelper.DegreesToRadians(Yaw ?? GlobalYaw));
+                * Matrix3.CreateRotationY(MathHelper.DegreesToRadians(Yaw));
 
             foreach (var shader in _general.Shaders) {
                 using (shader.Use())
@@ -246,11 +253,11 @@ namespace SF3.Win.Controls {
         }
 
         private void UpdateCameraPosition() {
-            var yawRadians = MathHelper.DegreesToRadians(Yaw ??GlobalYaw);
+            var yawRadians = MathHelper.DegreesToRadians(Yaw);
 
             Position = new Vector3(0.0f, 0.0f, 1.0f)
                 * Matrix3.CreateRotationX(Pitch * (float) Math.PI / 180.0f)
-                * Matrix3.CreateRotationY((Yaw ?? GlobalYaw) * (float) Math.PI / 180.0f)
+                * Matrix3.CreateRotationY(Yaw   * (float) Math.PI / 180.0f)
                 * (float) ((_dist ?? 1f) * UserZoom);
 
             Position += (_center ?? new Vector3());
@@ -262,7 +269,7 @@ namespace SF3.Win.Controls {
             UpdateCameraPosition();
             UpdateLighting();
             _viewMatrix = Matrix4.CreateTranslation(-Position)
-                * Matrix4.CreateRotationY(MathHelper.DegreesToRadians(-(Yaw ?? GlobalYaw)))
+                * Matrix4.CreateRotationY(MathHelper.DegreesToRadians(-Yaw))
                 * Matrix4.CreateRotationX(MathHelper.DegreesToRadians(-Pitch));
         }
 
@@ -291,7 +298,7 @@ namespace SF3.Win.Controls {
                 },
                 RenderOptions,
                 new RendererState() {
-                    CameraYaw        = Yaw ?? GlobalYaw,
+                    CameraYaw        = Yaw,
                     CameraPitch      = Pitch,
                     ScreenWidth      = ClientSize.Width,
                     ScreenHeight     = ClientSize.Height,
@@ -377,6 +384,10 @@ namespace SF3.Win.Controls {
             if (IsDisposed)
                 return;
 
+            if (AutoRotate && !_lastDragPos.HasValue)
+                Yaw = MathHelpers.ActualMod(Yaw + GlobalYaw - _lastKnownGlobalYaw, 360);
+            _lastKnownGlobalYaw = GlobalYaw;
+
             if (!Visible) {
                 if (!_wasInvisible)
                     _modelsNeedUpdate = true;
@@ -436,7 +447,10 @@ namespace SF3.Win.Controls {
         public static float GlobalYaw { get; set; }
         public RendererOptions RenderOptions { get; }
 
-        public float? Yaw { get; set; } = null;
+        public bool AutoRotate { get; set; } = true;
+        private float _lastKnownGlobalYaw = 0;
+
+        public float Yaw { get; set; } = 0;
         public float Pitch { get; set; } = -30.0f;
         public bool? ForceLighting { get; set; }
 
@@ -483,7 +497,7 @@ namespace SF3.Win.Controls {
 
         public Color4 BackgroundColor = new(0.2f, 0.3f, 0.3f, 1.0f);
 
-        private Point? _lastMousePos = null;
+        private Point? _lastDragPos = null;
 
         private float _minX = 0f;
         private float _minY = 0f;
