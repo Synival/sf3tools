@@ -132,7 +132,7 @@ namespace SF3.Win.Controls {
         }
 
         private void OnMouseWheelMouseControls(MouseEventArgs e)
-            => MoveCameraForward(e.Delta / 1.5f * GetShiftFactor());
+            => MoveCameraForward(e.Delta / -1.5f * GetShiftFactor());
 
         private void OnRightDoubleClickMouseControls()
             => LookAtSelectableObject(_mouseoverObject);

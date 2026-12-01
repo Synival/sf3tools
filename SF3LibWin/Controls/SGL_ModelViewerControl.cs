@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using CommonLib.Imaging;
 using CommonLib.SGL;
+using CommonLib.Utils;
 using OpenTK.GLControl;
 using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
@@ -131,6 +133,35 @@ namespace SF3.Win.Controls {
             Invalidate();
         }
 
+        protected override void OnMouseDown(MouseEventArgs e) {
+            base.OnMouseMove(e);
+            if (e.Button.HasFlag(MouseButtons.Left))
+                _lastMousePos = new Point(e.X, e.Y);
+        }
+
+        protected override void OnMouseWheel(MouseEventArgs e) {
+            base.OnMouseWheel(e);
+            if (e.Delta != 0)
+                UserZoom = Math.Clamp(UserZoom * (float) Math.Pow(2.0f, e.Delta / -1000.0f), 0.1f, 10.0f);
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e) {
+            base.OnMouseMove(e);
+            if (e.Button.HasFlag(MouseButtons.Left))
+                _lastMousePos = null;
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e) {
+            base.OnMouseMove(e);
+            if (e.Button.HasFlag(MouseButtons.Left) && _lastMousePos.HasValue) {
+                if (Yaw.HasValue)
+                    Yaw = MathHelpers.ActualMod(Yaw.Value - (e.X - _lastMousePos.Value.X) * 0.5f, 360);
+                Pitch = MathHelpers.ActualMod(Pitch - (e.Y - _lastMousePos.Value.Y) * 0.5f, 360);
+
+                _lastMousePos = new Point(e.X, e.Y);
+            }
+        }
+
         private void UpdateProjectionMatrix() {
             _projectionMatrix =
                 Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(22.50f), 1f, 0.05f, 65536.0f) *
@@ -220,7 +251,7 @@ namespace SF3.Win.Controls {
             Position = new Vector3(0.0f, 0.0f, 1.0f)
                 * Matrix3.CreateRotationX(Pitch * (float) Math.PI / 180.0f)
                 * Matrix3.CreateRotationY((Yaw ?? GlobalYaw) * (float) Math.PI / 180.0f)
-                * (_dist ?? 1f);
+                * (float) ((_dist ?? 1f) * UserZoom);
 
             Position += (_center ?? new Vector3());
         }
@@ -420,6 +451,17 @@ namespace SF3.Win.Controls {
             }
         }
 
+        public float _userZoom = 1.0f;
+        public float UserZoom {
+            get => _userZoom;
+            set {
+                if (_userZoom != value) {
+                    _userZoom = value;
+                    _dist = null;
+                }
+            }
+        }
+
         public float PosHeight { get; set; } = 0.45f;
         public Vector3 LightDirection { get; set; } = new Vector3(-0.50f, 0.25f, 0.75f);
 
@@ -440,6 +482,8 @@ namespace SF3.Win.Controls {
         }
 
         public Color4 BackgroundColor = new(0.2f, 0.3f, 0.3f, 1.0f);
+
+        private Point? _lastMousePos = null;
 
         private float _minX = 0f;
         private float _minY = 0f;
