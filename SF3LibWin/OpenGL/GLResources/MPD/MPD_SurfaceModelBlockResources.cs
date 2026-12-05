@@ -97,17 +97,15 @@ namespace SF3.Win.OpenGL.GLResources.MPD {
                     // Convert normals to OpenGL space (swap Y, swap Z).
                     var normalVboData = vertexNormals.SelectMany(x => (x * new Vector3(1, -1, -1)).ToFloatArray()).ToArray().To2DArray(4, 3);
 
-                    // This simulates a bug where normal vector X and Z components >= 0.50 or < -0.50 flip sides, likely
-                    // due to a mistake involving the strange compressed FIXED binary format.
+                    // Simulate a vanilla SF3 bug where vertex components have their signs flipped when >= 0.5.
+                    // This happens due to a mistake in how they convert their compressed 16-bit compressed values back to FIXED's.
                     for (var i = 0; i < normalVboData.GetLength(0); i++) {
-                        for (var j = 0; j < normalVboData.GetLength(1); j++) {
-                            if (j == 1)
-                                continue;
-                            if (normalVboData[i, j] > 0.50f)
-                                normalVboData[i, j] -= 1.00f;
-                            else if (normalVboData[i, j] <= -0.50f)
-                                normalVboData[i, j] += 1.00f;
-                        }
+                        if (normalVboData[i, 0] >= 0.50f)
+                            normalVboData[i, 0] -= 1.00f;
+                        if (normalVboData[i, 1] <= -0.50f) // Y is flipped in SF3Editor
+                            normalVboData[i, 1] += 1.00f;
+                        if (normalVboData[i, 2] >= 0.50f)
+                            normalVboData[i, 2] -= 1.00f;
                     }
 
                     // Calculate UV coordinates for the terrain display.

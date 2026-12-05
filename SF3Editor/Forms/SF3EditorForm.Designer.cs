@@ -1038,7 +1038,7 @@ namespace SF3.Editor.Forms {
             // 
             tsmiSettings_MPD_FixNormalOverflowUnderflowErrors.Name = "tsmiSettings_MPD_FixNormalOverflowUnderflowErrors";
             tsmiSettings_MPD_FixNormalOverflowUnderflowErrors.Size = new Size(620, 22);
-            tsmiSettings_MPD_FixNormalOverflowUnderflowErrors.Text = "Fix Surface Map Tile Normal Overflow/Underflow Errors";
+            tsmiSettings_MPD_FixNormalOverflowUnderflowErrors.Text = "Fix Surface Map Tile Normal >= 0.5 Sign Flipping";
             tsmiSettings_MPD_FixNormalOverflowUnderflowErrors.Click += tsmiSettings_MPD_FixNormalOverflowUnderflowErrors_Click;
             // 
             // tsmiSettings_MPD_Separator

@@ -5,49 +5,25 @@ using CommonLib.Types;
 namespace SF3.Utils {
     public static class SurfaceUtils {
         /// <summary>
-        /// Corrects a vertex normal to avoid a bug in Shining Force 3 where VECTOR components of normals will over/
-        /// underflow when they are +/- 0.50. This effectively clamps each component to the (-0.495, 0.495) range.
+        /// Corrects a bug where vertex normal components with values +0.5 or higher have their sign flipped in SF3.
         /// </summary>
         /// <param name="vec">VECTOR to correct.</param>
-        /// <returns>A corrected VECTOR that shouldn't over/underflow visually in Shining Force 3.</returns>
-        public static VECTOR FixVertexNormalOverflowUnderflowErrors(VECTOR vec) {
-            // Clamp X and Z components to [-0.50, 0.50]. There appears to be a bug in SF3
-            // where this can be interpreted as an overflow, resulting in very out of place shadows.
-            // TODO: enforce a maximum slope for Scn2 surface lighting.
-            const float maxFloat =  0.495f;
-            const float minFloat = -0.495f;
-
+        /// <returns>A corrected VECTOR that shouldn't have its X or Z components with values >= 0.5.</returns>
+        public static VECTOR FixPositiveOneHalfSignFlipping(VECTOR vec) {
+            // 
             // Reduce the X/Z components together, then adjust the Y component to keep it normalized.
-            if (vec.X.Float < minFloat || vec.X.Float > maxFloat || vec.Z.Float < minFloat || vec.Z.Float > maxFloat) {
+            if (vec.X.RawInt >= 0x8000 || vec.Z.RawInt >= 0x8000) {
                 // X component needs more correction
-                if (Math.Abs(vec.X.Float) > Math.Abs(vec.Z.Float)) {
-                    if (vec.X.Float < minFloat) {
-                        var ratio = minFloat / vec.X.Float;
-                        vec.X.Float = minFloat;
-                        vec.Z.Float *= ratio;
-                    }
-                    else if (vec.X.Float > maxFloat) {
-                        var ratio = maxFloat / vec.X.Float;
-                        vec.X.Float = maxFloat;
-                        vec.Z.Float *= ratio;
-                    }
-                    else
-                        throw new InvalidOperationException("Condition should be unreachable!");
+                if (vec.X.RawInt > vec.Z.RawInt) {
+                    var ratio = 0.5f / vec.X.Float;
+                    vec.X.RawInt = 0x7FFF;
+                    vec.Z.Float *= ratio;
                 }
                 // Z component needs more correction
                 else {
-                    if (vec.Z.Float < minFloat) {
-                        var ratio = minFloat / vec.Z.Float;
-                        vec.Z.Float = minFloat;
-                        vec.X.Float *= ratio;
-                    }
-                    else if (vec.Z.Float > maxFloat) {
-                        var ratio = maxFloat / vec.Z.Float;
-                        vec.Z.Float = maxFloat;
-                        vec.X.Float *= ratio;
-                    }
-                    else
-                        throw new InvalidOperationException("Condition should be unreachable!");
+                    var ratio = 0.5f / vec.Z.Float;
+                    vec.Z.RawInt = 0x7FFF;
+                    vec.X.Float *= ratio;
                 }
 
                 // Recalculate Y component so the vector remains normalized

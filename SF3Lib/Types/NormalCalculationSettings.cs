@@ -5,18 +5,18 @@ namespace SF3.Types {
         public NormalCalculationSettings(
             POLYGON_NormalCalculationMethod calculationMethod = POLYGON_NormalCalculationMethod.WeightedVerticalTriangles,
             bool halfHeight = true,
-            bool fixOverflowUnderflowErrors = true,
+            bool fixPositiveOneHalfSignFlipping = true,
             bool ignoreBlankTiles = true
         ) {
             CalculationMethod          = calculationMethod;
             HalfHeight                 = halfHeight;
-            FixOverflowUnderflowErrors = fixOverflowUnderflowErrors;
+            FixPositiveOneHalfSignFlipping = fixPositiveOneHalfSignFlipping;
             IgnoreBlankTiles           = ignoreBlankTiles;
         }
 
         public POLYGON_NormalCalculationMethod CalculationMethod;
         public bool HalfHeight;
-        public bool FixOverflowUnderflowErrors;
+        public bool FixPositiveOneHalfSignFlipping;
         public bool IgnoreBlankTiles;
     }
 }

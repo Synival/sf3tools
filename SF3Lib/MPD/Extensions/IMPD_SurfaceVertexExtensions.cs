@@ -101,8 +101,8 @@ namespace SF3.MPD.Extensions {
             vec.Z.RawInt = (vec.Z.RawInt / 2) * 2;
 
             // Correct for some vanilla bugs if set.
-            if (settings.FixOverflowUnderflowErrors)
-                vec = SurfaceUtils.FixVertexNormalOverflowUnderflowErrors(vec);
+            if (settings.FixPositiveOneHalfSignFlipping)
+                vec = SurfaceUtils.FixPositiveOneHalfSignFlipping(vec);
 
             return vec;
         }
