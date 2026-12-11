@@ -11,6 +11,7 @@ using CommonLib.Utils;
 using CommonLib.Win;
 using Microsoft.WindowsAPICodePack.Dialogs;
 using SF3.Models.Files.MPD;
+using SF3.Models.Structs.Shared.SGL;
 using SF3.MPD.Extensions;
 using SF3.MPD.Interfaces;
 using SF3.MPD.Writer;
@@ -335,6 +336,12 @@ namespace SF3.Editor.Forms {
             }
         }
 
+        private void tsmiMPD_CopyModelLoD0ATTRs_Click(object sender, EventArgs e) {
+            if (SelectedFile?.FileType == SF3FileType.MPD) {
+                CopyModelLoD0ATTRs((IMPD_File) SelectedFile.Loader.Model);
+            }
+        }
+
         private void UpdateMPD_ModelSwitchGroupsMenu(IMPD? mpdFile) {
             var items = tsmiMPD_ModelSwitchGroups.DropDown.Items;
 
@@ -368,6 +375,34 @@ namespace SF3.Editor.Forms {
             item.Checked = msg.StateInEditor = !msg.StateInEditor;
             if (SelectedFile?.View?.ActualView is MPD_View mpdView && mpdView.Model == mpdFile)
                 mpdView.ViewerView?.ViewerGLControl?.InvalidateModelInstancesToHide();
+        }
+
+        private void CopyModelLoD0ATTRs(IMPD_File mpd) {
+            foreach (var collection in mpd.ModelCollections.Values) {
+                foreach (var model in collection.Models) {
+                    var lod0 = model.ModelLoDs[0];
+                    foreach (var lod in model.ModelLoDs) {
+                        if (lod0 == lod)
+                            continue;
+
+                        int idx = 0;
+                        foreach (var face in lod.Faces) {
+                            if (lod0.Faces.Count <= idx)
+                                break;
+                            var attrIn = (AttrStruct) lod0.Faces[idx++].Attributes;
+                            var attrOut = (AttrStruct) face.Attributes;
+
+                            var hssBit         = attrOut.Mode_HSSon ? 0x1000 : 0;
+                            attrOut.Plane      = attrIn.Plane;
+                            attrOut.SortAndOptions = attrIn.SortAndOptions;
+                            attrOut.Mode       = (ushort) ((attrIn.Mode & ~0x1000) | hssBit);
+                            attrOut.Dir        = attrIn.Dir;
+                            attrOut.ColorNo    = attrIn.ColorNo;
+                            attrOut.TextureNo  = attrIn.TextureNo;
+                        }
+                    }
+                }
+            }
         }
     }
 }

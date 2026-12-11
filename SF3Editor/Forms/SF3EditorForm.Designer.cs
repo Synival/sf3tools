@@ -137,6 +137,7 @@ namespace SF3.Editor.Forms {
             tsmiMPD_ModelSwitchGroups = new System.Windows.Forms.ToolStripMenuItem();
             tsmiMPD_Sep2 = new System.Windows.Forms.ToolStripSeparator();
             tsmiMPD_RecalculateSurfaceModelNormals = new System.Windows.Forms.ToolStripMenuItem();
+            tsmiMPD_CopyModelLoD0ATTRs = new System.Windows.Forms.ToolStripMenuItem();
             tsmiIconOffsets = new System.Windows.Forms.ToolStripMenuItem();
             tsmiIconOffsets_Assign = new System.Windows.Forms.ToolStripMenuItem();
             tsmiPolyChar = new System.Windows.Forms.ToolStripMenuItem();
@@ -164,7 +165,7 @@ namespace SF3.Editor.Forms {
             // 
             // menuStrip1
             // 
-            menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { tsmiFile, tsmiView, tsmiActiveResources, tsmiTools, tsmiMonsters, tsmiBlacksmith, tsmiMPD, tsmiIconOffsets, tsmiPolyChar, tsmiSettings, tsmiHelp });
+            menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { tsmiFile, tsmiView, tsmiActiveResources, tsmiTools, tsmiSettings, tsmiMonsters, tsmiBlacksmith, tsmiMPD, tsmiIconOffsets, tsmiPolyChar, tsmiHelp });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
             menuStrip1.Size = new Size(891, 24);
@@ -779,7 +780,7 @@ namespace SF3.Editor.Forms {
             // 
             // tsmiMPD
             // 
-            tsmiMPD.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { tsmiMPD_DeselectAll, toolStripSeparator2, tsmiMPD_Export, tsmiMPD_Sep1, tsmiMPD_Chunks, tsmiMPD_Textures, tsmiMPD_ModelSwitchGroups, tsmiMPD_Sep2, tsmiMPD_RecalculateSurfaceModelNormals });
+            tsmiMPD.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { tsmiMPD_DeselectAll, toolStripSeparator2, tsmiMPD_Export, tsmiMPD_Sep1, tsmiMPD_Chunks, tsmiMPD_Textures, tsmiMPD_ModelSwitchGroups, tsmiMPD_Sep2, tsmiMPD_RecalculateSurfaceModelNormals, tsmiMPD_CopyModelLoD0ATTRs });
             tsmiMPD.Enabled = false;
             tsmiMPD.Name = "tsmiMPD";
             tsmiMPD.Size = new Size(45, 20);
@@ -932,6 +933,13 @@ namespace SF3.Editor.Forms {
             tsmiMPD_RecalculateSurfaceModelNormals.Size = new Size(261, 22);
             tsmiMPD_RecalculateSurfaceModelNormals.Text = "Recalculate Surface Model &Normals";
             tsmiMPD_RecalculateSurfaceModelNormals.Click += tsmiMPD_RecalculateSurfaceModelNormals_Click;
+            // 
+            // tsmiMPD_CopyModelLoD0ATTRs
+            // 
+            tsmiMPD_CopyModelLoD0ATTRs.Name = "tsmiMPD_CopyModelLoD0ATTRs";
+            tsmiMPD_CopyModelLoD0ATTRs.Size = new Size(261, 22);
+            tsmiMPD_CopyModelLoD0ATTRs.Text = "Copy Model LoD[0] ATTRs";
+            tsmiMPD_CopyModelLoD0ATTRs.Click += tsmiMPD_CopyModelLoD0ATTRs_Click;
             // 
             // tsmiIconOffsets
             // 
@@ -1238,5 +1246,6 @@ namespace SF3.Editor.Forms {
         private System.Windows.Forms.ToolStripMenuItem tsmiPolyChar_LoadAnimations;
         private System.Windows.Forms.ToolStripMenuItem tsmiSettings_PolyChar;
         private System.Windows.Forms.ToolStripMenuItem tsmiSettings_PolyChar_AutoLoadAnimations;
+        private System.Windows.Forms.ToolStripMenuItem tsmiMPD_CopyModelLoD0ATTRs;
     }
 }
