@@ -16,12 +16,12 @@ namespace SF3.Utils {
                 case 0x02: return $"Set position to ({SignedHexStr(param[0], "X2")}, {SignedHexStr(param[1], "X2")}, {SignedHexStr(param[2], "X2")})";
                 case 0x03: return $"Set target position to ({SignedHexStr(param[0], "X2")}, {SignedHexStr(param[1], "X2")}, {SignedHexStr(param[2], "X2")})";
                 case 0x04: return $"Set target position to ({SignedHexStr(param[0], "X2")}, {SignedHexStr(param[1], "X2")}, {SignedHexStr(param[2], "X2")}) away from current position";
-                case 0x05: return $"UnknownMovementCommand0x05 (p1=0x{param[0]:X8}, p2=0x{param[1]:X8}, p3=0x{param[2]:X8})";
+                case 0x05: return $"Modify position from POV by ({SignedHexStr(param[0], "X2")}, {SignedHexStr(param[1], "X2")}, {SignedHexStr(param[2], "X2")})";
                 case 0x06: return $"Turn by {SignedHexStr((short) param[0], "X4")} and set target position to 0x{param[1]} ahead";
                 case 0x07: return $"Turn to 0x{param[0]:X4} degrees and set target position to 0x{param[1]} ahead";
                 case 0x08: return $"Wander between 0x{param[0]:X2} and 0x{param[1]:X2} units, max distance 0x{param[2]:X2} from home";
                 case 0x09: return $"Wander (ignoring walls) between 0x{param[0]:X2} and 0x{param[1]:X2} units, max distance 0x{param[2]:X2} from home";
-                case 0x0A: return "UnknownMoveTowardsCommand0x0A";
+                case 0x0A: return "Update target position to follow target actor";
                 case 0x0B: return "Move towards target actor";
                 case 0x0C: return $"Loop to 0x{param[1]:X2} " + ((param[0] == 0xFFFF) ? "forever" : $"{param[0]} time(s)");
                 case 0x0D: return $"Goto 0x{param[0]:X2}";
@@ -31,7 +31,7 @@ namespace SF3.Utils {
                 case 0x11: return $"Test if game flag {param[0]:X3} is set";
                 case 0x12: return $"Turn game flag {param[0]:X3} on";
                 case 0x13: return $"Turn game flag {param[0]:X3} off";
-                case 0x14: return $"Unknown0x14 (p1=0x{param[0]:X8})";
+                case 0x14: return $"Toggle game flag {param[0]:X3}";
 
                 case 0x15: {
                     var property = (ActorPropertyCommandType) param[0];
@@ -51,13 +51,13 @@ namespace SF3.Utils {
                     return $"Test if {propertyName} == {SignedHexStr(param[1], "X2")}";
                 }
 
-                case 0x18: return "UnknownMovementCommand0x18";
-                case 0x19: return "UnknownMovementCommand0x19";
-                case 0x1A: return "Unknown0x1A";
+                case 0x18: return "Move if button down";
+                case 0x19: return "Move if button down (with pushing)";
+                case 0x1A: return "Check for field menu action";
 
                 case 0x1B: return "Delete Self";
                 case 0x1C: return $"Set animation to 0x{param[0]:X2}";
-                case 0x1D: return $"Unknown0x1D (p1=0x{param[0]:X8})";
+                case 0x1D: return $"Do nothing (p1=0x{param[0]:X8})";
                 case 0x1E: return $"Play music/sound 0x{param[0]:X3}";
                 case 0x1F: return $"Switch to script 0x{param[0]:X8}";
                 case 0x22: return $"Execute function 0x{param[0]:X8}";
