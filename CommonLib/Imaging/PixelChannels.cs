@@ -1,4 +1,5 @@
 ﻿using System;
+using CommonLib.Utils;
 
 namespace CommonLib.Imaging {
     public struct PixelChannels {
@@ -67,6 +68,64 @@ namespace CommonLib.Imaging {
                 G.ToString("X2") +
                 B.ToString("X2") +
                 A.ToString("X2");
+        }
+
+        public struct HSV {
+            public PixelChannels ToRGB()
+            {
+                float h = ((Hue % 360f) + 360f) % 360f;
+                float s = MathHelpers.Clamp(Saturation, 0f, 1f);
+                float v = MathHelpers.Clamp(Value, 0f, 1f);
+
+                float c = v * s;
+                float x = c * (1f - Math.Abs((h / 60f) % 2f - 1f));
+                float m = v - c;
+
+                float rf = 0f, gf = 0f, bf = 0f;
+
+                     if (h < 60f)  { rf = c;  gf = x;  bf = 0f; }
+                else if (h < 120f) { rf = x;  gf = c;  bf = 0f; }
+                else if (h < 180f) { rf = 0f; gf = c;  bf = x; }
+                else if (h < 240f) { rf = 0f; gf = x;  bf = c; }
+                else if (h < 300f) { rf = x;  gf = 0f; bf = c; }
+                else               { rf = c;  gf = 0f; bf = x; }
+
+                byte r = (byte) MathHelpers.Clamp((float) Math.Round((rf + m) * 255f), 0f, 255f);
+                byte g = (byte) MathHelpers.Clamp((float) Math.Round((gf + m) * 255f), 0f, 255f);
+                byte b = (byte) MathHelpers.Clamp((float) Math.Round((bf + m) * 255f), 0f, 255f);
+
+                return new PixelChannels() { R = r, G = g, B = b };
+            }
+
+            public float Hue;
+            public float Saturation;
+            public float Value;
+        }
+
+        public HSV ToHSV()
+        {
+            var Rf = R / 255.0f;
+            var Gf = G / 255.0f;
+            var Bf = B / 255.0f;
+
+            var max = (float) Math.Max(Rf, Math.Max(Gf, Bf));
+            var min = (float) Math.Min(Rf, Math.Min(Gf, Bf));
+            var delta = max - min;
+
+            var hue = 0f;
+            if (delta > 0) {
+                     if (max == Rf)  hue = 60 * (((Gf - Bf) / delta) % 6);
+                else if (max == Gf)  hue = 60 * (((Bf - Rf) / delta) + 2);
+                else   /*max == Bf*/ hue = 60 * (((Rf - Gf) / delta) + 4);
+
+                if (hue < 0)
+                    hue += 360;
+            }
+
+            float saturation = max == 0 ? 0 : delta / max;
+            float value = max;
+
+            return new HSV { Hue = hue, Saturation = saturation, Value = value };
         }
     }
 }
