@@ -528,6 +528,8 @@ namespace MPD_Analyzer {
         public static string[]? GatherInaccuratelyCalculatedNormals(MPD_File mpdFile) {
             if (mpdFile.Surface?.HasModel != true)
                 return null;
+
+            var lightVector = mpdFile.Lighting.ToVector();
             mpdFile.Surface.NormalSettings = new NormalCalculationSettings(
                 POLYGON_NormalCalculationMethod.TopRightTriangle, true, false, false
             );
@@ -550,7 +552,7 @@ namespace MPD_Analyzer {
                         continue;
 
                     var originalNormal = vertex.Normal;
-                    var newNormal      = vertex.CalculateNormal();
+                    var newNormal      = vertex.CalculateNormal(lightVector);
 
                     var mesh = new NormalMesh(newHeights, originalNormal);
 

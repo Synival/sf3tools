@@ -165,11 +165,13 @@ namespace SF3.MPD.Project {
             => UpdateVertexNormals(vx, vy, vx, vy);
 
         public void UpdateVertexNormals(int vx1, int vy1, int vx2, int vy2) {
+            var lightVector = MPD.Lighting.ToVector();
+
             // Generate a heightmap for the vertices to update.
             var heightmap = this.GetVertexHeightMeshForNormalCalculation(vx1, vy1, vx2, vy2);
             for (int vy = vy1; vy <= vy2; vy++)
                 for (int vx = vx1; vx <= vx2; vx++)
-                    _vertices[vx, vy].Normal = _vertices[vx, vy].CalculateNormal(heightmap, vx1 - 1, vy1 - 1);
+                    _vertices[vx, vy].Normal = _vertices[vx, vy].CalculateNormal(heightmap, vx1 - 1, vy1 - 1, lightVector);
         }
 
         public IMPD MPD { get; }

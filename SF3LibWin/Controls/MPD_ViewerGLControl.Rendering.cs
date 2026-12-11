@@ -7,9 +7,11 @@ using CommonLib.Utils;
 using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 using SF3.Models.Files.MPD;
+using SF3.MPD.Extensions;
 using SF3.MPD.Interfaces;
 using SF3.Types;
 using SF3.Win.App;
+using SF3.Win.Extensions;
 using SF3.Win.OpenGL.GLResources.MPD;
 using SF3.Win.OpenGL.GLResources.Shared;
 using SF3.Win.OpenGL.Renderers.MPD;
@@ -363,7 +365,7 @@ namespace SF3.Win.Controls {
             }
 
             if (_lightPositionNeedsUpdate) {
-                var lightPos = GetLightPosition();
+                var lightPos = GetLightVector();
                 foreach (var shader in _general.Shaders) {
                     using (shader.Use())
                         shader.UpdateUniform(ShaderUniformType.LightPosition, ref lightPos);
@@ -479,22 +481,10 @@ namespace SF3.Win.Controls {
             _modelInstancesToHide = modelsToHide;
         }
 
-        private Vector3 GetLightPosition() {
+        private Vector3 GetLightVector() {
             if (MPD_File == null)
                 return new Vector3(0, -1, 0);
-
-            var lighting = MPD_File.Lighting;
-
-            var pitchInRadians = lighting.Pitch / 180.0f * Math.PI;
-            var pitchSin = -Math.Sin(pitchInRadians);
-            var pitchCos = Math.Cos(pitchInRadians);
-
-            var yawInRadians = lighting.Yaw / 180.0f * Math.PI;
-            var x = -Math.Sin(yawInRadians) * pitchCos;
-            var y = pitchSin;
-            var z = Math.Cos(yawInRadians) * pitchCos;
-
-            return new Vector3((float) x, (float) y, (float) z);
+            return MPD_File.Lighting.ToVector().ToOpenTKVector3();
         }
 
         private float _frameDeltaTimeInMs = 0;

@@ -56,7 +56,7 @@ namespace SF3.Models.Files.MPD {
             if (surface == null || vertexX < 0 || vertexY < 0 || vertexX > 64 || vertexY > 64)
                 return;
 
-            var normal = surface.GetVertex(vertexX, vertexY).CalculateNormal();
+            var normal = surface.GetVertex(vertexX, vertexY).CalculateNormal(surface.MPD.Lighting.ToVector());
             var locations = GetVertexBlockLocations(vertexX, vertexY);
             UpdateVertexNormals(locations, normal);
         }

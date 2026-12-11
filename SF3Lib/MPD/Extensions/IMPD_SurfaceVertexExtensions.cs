@@ -1,3 +1,4 @@
+﻿using System;
 ﻿using System.Collections.Generic;
 using CommonLib.SGL;
 using CommonLib.Types;
@@ -24,10 +25,10 @@ namespace SF3.MPD.Extensions {
         /// </summary>
         /// <param name="vertex">Vertex to operate on.</param>
         /// <returns>A freshly-calculated normal for the vertex requested.</returns>
-        public static VECTOR CalculateNormal(this IMPD_SurfaceVertex vertex) {
+        public static VECTOR CalculateNormal(this IMPD_SurfaceVertex vertex, VECTOR lightVector) {
             var vx = vertex.X;
             var vy = vertex.Y;
-            return vertex.CalculateNormal(vertex.GetHeightMeshForNormalCalculation(), vx - 1, vy - 1);
+            return vertex.CalculateNormal(vertex.GetHeightMeshForNormalCalculation(), vx - 1, vy - 1, lightVector);
         }
 
         /// <summary>
@@ -37,7 +38,7 @@ namespace SF3.MPD.Extensions {
         /// <param name="heightsStartVX">X component of the vertex coordinate represented by heights[0, 0].</param>
         /// <param name="heightsStartVY">Y component of the vertex coordinate represented by heights[0, 0].</param>
         /// <returns>A freshly-calculated normal for the vertex requested.</returns>
-        public static VECTOR CalculateNormal(this IMPD_SurfaceVertex vertex, byte?[,] heights, int heightsStartVX, int heightsStartVY) {
+        public static VECTOR CalculateNormal(this IMPD_SurfaceVertex vertex, byte?[,] heights, int heightsStartVX, int heightsStartVY, VECTOR lightVector) {
             var settings = vertex.Surface.NormalSettings;
 
             var quadHeightFactor = ((settings.HalfHeight || vertex.Surface.MPD.Settings.NarrowAngleBasedLightmap) ? 0.5f : 1.0f) / 16.0f;
