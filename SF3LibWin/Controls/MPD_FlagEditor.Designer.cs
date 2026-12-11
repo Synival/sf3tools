@@ -449,7 +449,7 @@
             cb0x4000_Unused.Name = "cb0x4000_Unused";
             cb0x4000_Unused.Size = new System.Drawing.Size(102, 19);
             cb0x4000_Unused.TabIndex = 18;
-            cb0x4000_Unused.Text = "Unused (Scn1)";
+            cb0x4000_Unused.Text = "Unused (Scn1) (SF3 Editor uses this to simulate Scn2 lighting)";
             cb0x4000_Unused.UseVisualStyleBackColor = true;
             // 
             // label0x8000

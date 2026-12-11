@@ -23,8 +23,14 @@ namespace SF3.Models.Structs.MPD {
         }
 
         public bool NarrowAngleBasedLightmap {
-            get => MPD_File.Flags.Bit_0x2000_NarrowAngleBasedLightmap;
-            set => MPD_File.Flags.Bit_0x2000_NarrowAngleBasedLightmap = value;
+            // Unused flag can be used for fun.
+            get => MPD_File.Flags.Bit_0x2000_NarrowAngleBasedLightmap || MPD_File.Flags.Bit_0x4000_Unused;
+            set {
+                if (MPD_File.Scenario >= Types.ScenarioType.Scenario2)
+                    MPD_File.Flags.Bit_0x2000_NarrowAngleBasedLightmap = value;
+                else
+                    MPD_File.Flags.Bit_0x4000_Unused = value;
+            }
         }
 
         public bool SetMSBForGroundPalette {

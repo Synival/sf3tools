@@ -224,36 +224,6 @@ namespace SF3.Win.Controls {
             control.Checked = (bool) getter.Invoke(FlagsSource, null);
         }
 
-        private void SetControlState<T>(ComboBox control, string propertyName, string canSetPropertyName) where T : struct {
-            // Can't do anything if there's no associated IMPD_Flags source.
-            if (FlagsSource == null) {
-                control.Enabled = false;
-                control.SelectedItem = null;
-                return;
-            }
-
-            // Get the property to check.
-            var propertyInfo = FlagsSource.GetType().GetProperty(propertyName);
-            if (propertyInfo == null) {
-                control.Enabled = false;
-                control.SelectedItem = null;
-                return;
-            }
-
-            // Get the current value. Bail if this property cannot be fetched.
-            var getter = propertyInfo.GetGetMethod();
-            if (getter == null) {
-                control.Enabled = false;
-                control.SelectedItem = null;
-                return;
-            }
-
-            // We can get the value. We can now set the state.
-            control.Enabled = CanSetIsTrue(canSetPropertyName) && propertyInfo.GetSetMethod() != null;
-            var comboBoxItems = control.Items.Cast<ComboBoxValue<T>>().ToArray();
-            control.SelectedItem = comboBoxItems.FirstOrDefault(x => x.Value.Equals((T) getter.Invoke(FlagsSource, null)));
-        }
-
         private void TrySetProperty(CheckBox control, string propertyName, string canSetPropertyName) {
             // Can't do anything if there's no associated IMPD_Flags source.
             if (FlagsSource == null) {
@@ -299,65 +269,6 @@ namespace SF3.Win.Controls {
             newValue = (bool) getter.Invoke(FlagsSource, null);
             if (oldValue == newValue) {
                 control.Checked = oldValue;
-                return;
-            }
-
-            // Changes were made; update all checkboxes.
-            UpdateFlagsFromSource();
-        }
-
-        private void TrySetProperty<T>(ComboBox control, string propertyName, string canSetPropertyName) where T : struct {
-            // Can't do anything if there's no associated IMPD_Flags source.
-            if (FlagsSource == null) {
-                control.Enabled = false;
-                return;
-            }
-
-            // Get the property to modify.
-            var propertyInfo = FlagsSource.GetType().GetProperty(propertyName);
-            if (propertyInfo == null) {
-                control.Enabled = false;
-                return;
-            }
-
-            // Get the old value. Bail if this property cannot be fetched.
-            var getter = propertyInfo.GetGetMethod();
-            if (getter == null) {
-                control.Enabled = false;
-                return;
-            }
-            var oldValue = (T) getter.Invoke(FlagsSource, null);
-
-            // Some helpers for setting values.
-            var comboBoxValues = control.Items.Cast<ComboBoxValue<T>>().ToArray();
-            void SetComboBoxValueTo(T value) {
-                var comboBoxValue = comboBoxValues.FirstOrDefault(x => x.Value.Equals(value));
-                control.SelectedItem = comboBoxValue;
-            }
-
-            // Don't do anything if this property can't be modified. Update the 'checked' value to undo any changes.
-            var setter = propertyInfo.GetSetMethod();
-            if (setter == null) {
-                control.Enabled = false;
-                SetComboBoxValueTo(oldValue);
-                return;
-            }
-
-            // Getter and setter are available - let's assume we can modify this control.
-            control.Enabled = CanSetIsTrue(canSetPropertyName);
-
-            // Don't do anything if there will be no change.
-            var newValue = ((ComboBoxValue<T>) control.SelectedItem)?.Value;
-            if (oldValue.Equals(newValue))
-                return;
-
-            // Change the property.
-            setter.Invoke(FlagsSource, [newValue]);
-
-            // Check to see if the value really changed. If not, reset the 'Checked' value and abort.
-            newValue = (T) getter.Invoke(FlagsSource, null);
-            if (oldValue.Equals(newValue)) {
-                SetComboBoxValueTo(oldValue);
                 return;
             }
 

@@ -288,7 +288,7 @@ namespace SF3.Win.Controls {
 
                 GroundAdj          = truncatedPaletteAdjustments ? null : MPD_File?.Settings?.GroundPaletteAdjustment,
 
-                UseOutsideLighting = MPD_File?.Flags?.Bit_0x2000_NarrowAngleBasedLightmap == true,
+                UseOutsideLighting = MPD_File?.Settings?.NarrowAngleBasedLightmap == true,
 
                 ModelsToHide       = _modelInstancesToHide,
 

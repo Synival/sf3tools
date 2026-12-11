@@ -40,7 +40,7 @@ namespace SF3.Models.Structs.MPD.Main {
             get => CanSet_0x4000_Unused ? (MapFlags & 0x4000) == 0x4000 : false;
             set {
                 if (CanSet_0x4000_Unused)
-                    MapFlags = value ? (ushort) (MapFlags | 0x4000) : (ushort) (MapFlags & ~0x0400);
+                    MapFlags = value ? (ushort) (MapFlags | 0x4000) : (ushort) (MapFlags & ~0x4000);
             }
         }
     }
