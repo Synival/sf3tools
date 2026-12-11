@@ -109,6 +109,22 @@ namespace SF3.Editor.Forms {
             tsmiTools_Sep2 = new System.Windows.Forms.ToolStripSeparator();
             tsmiTools_MovePostEOFData = new System.Windows.Forms.ToolStripMenuItem();
             tsmiTools_InsertData = new System.Windows.Forms.ToolStripMenuItem();
+            tsmiSettings = new System.Windows.Forms.ToolStripMenuItem();
+            tsmiSettings_UseDropdowns = new System.Windows.Forms.ToolStripMenuItem();
+            tsmiSettings_EnableDebugSettings = new System.Windows.Forms.ToolStripMenuItem();
+            tsmiSettings_ShowErrorsOnFileLoad = new System.Windows.Forms.ToolStripMenuItem();
+            tsmiSettings_MinimalChanges = new System.Windows.Forms.ToolStripMenuItem();
+            tsmiSettings_Sep1 = new System.Windows.Forms.ToolStripSeparator();
+            tsmiSettings_MPD = new System.Windows.Forms.ToolStripMenuItem();
+            tsmiSettings_MPD_ImprovedNormalCalculations = new System.Windows.Forms.ToolStripMenuItem();
+            tsmiSettings_MPD_UseFullHeightForNormals = new System.Windows.Forms.ToolStripMenuItem();
+            tsmiSettings_MPD_IgnoreBlankTilesForSurfaceNormals = new System.Windows.Forms.ToolStripMenuItem();
+            tsmiSettings_MPD_FixNormalOverflowUnderflowErrors = new System.Windows.Forms.ToolStripMenuItem();
+            tsmiSettings_MPD_Separator = new System.Windows.Forms.ToolStripSeparator();
+            tsmiSettings_MPD_UpdateChunkTableOnChunkResize = new System.Windows.Forms.ToolStripMenuItem();
+            tsmiSettings_MPD_AutoRebuildMPDChunkTable = new System.Windows.Forms.ToolStripMenuItem();
+            tsmiSettings_PolyChar = new System.Windows.Forms.ToolStripMenuItem();
+            tsmiSettings_PolyChar_AutoLoadAnimations = new System.Windows.Forms.ToolStripMenuItem();
             tsmiMonsters = new System.Windows.Forms.ToolStripMenuItem();
             tsmiMonsters_UnapplyMonsterEq = new System.Windows.Forms.ToolStripMenuItem();
             tsmiMonsters_ApplyMonsterEq = new System.Windows.Forms.ToolStripMenuItem();
@@ -142,24 +158,9 @@ namespace SF3.Editor.Forms {
             tsmiIconOffsets_Assign = new System.Windows.Forms.ToolStripMenuItem();
             tsmiPolyChar = new System.Windows.Forms.ToolStripMenuItem();
             tsmiPolyChar_LoadAnimations = new System.Windows.Forms.ToolStripMenuItem();
-            tsmiSettings = new System.Windows.Forms.ToolStripMenuItem();
-            tsmiSettings_UseDropdowns = new System.Windows.Forms.ToolStripMenuItem();
-            tsmiSettings_EnableDebugSettings = new System.Windows.Forms.ToolStripMenuItem();
-            tsmiSettings_ShowErrorsOnFileLoad = new System.Windows.Forms.ToolStripMenuItem();
-            tsmiSettings_MinimalChanges = new System.Windows.Forms.ToolStripMenuItem();
-            tsmiSettings_Sep1 = new System.Windows.Forms.ToolStripSeparator();
-            tsmiSettings_MPD = new System.Windows.Forms.ToolStripMenuItem();
-            tsmiSettings_MPD_ImprovedNormalCalculations = new System.Windows.Forms.ToolStripMenuItem();
-            tsmiSettings_MPD_UseFullHeightForNormals = new System.Windows.Forms.ToolStripMenuItem();
-            tsmiSettings_MPD_IgnoreBlankTilesForSurfaceNormals = new System.Windows.Forms.ToolStripMenuItem();
-            tsmiSettings_MPD_FixNormalOverflowUnderflowErrors = new System.Windows.Forms.ToolStripMenuItem();
-            tsmiSettings_MPD_Separator = new System.Windows.Forms.ToolStripSeparator();
-            tsmiSettings_MPD_UpdateChunkTableOnChunkResize = new System.Windows.Forms.ToolStripMenuItem();
-            tsmiSettings_MPD_AutoRebuildMPDChunkTable = new System.Windows.Forms.ToolStripMenuItem();
-            tsmiSettings_PolyChar = new System.Windows.Forms.ToolStripMenuItem();
-            tsmiSettings_PolyChar_AutoLoadAnimations = new System.Windows.Forms.ToolStripMenuItem();
             tsmiHelp = new System.Windows.Forms.ToolStripMenuItem();
             tsmiHelp_About = new System.Windows.Forms.ToolStripMenuItem();
+            tsmiSettings_MPD_ClampNormalsThatCauseWrapArounds = new System.Windows.Forms.ToolStripMenuItem();
             menuStrip1.SuspendLayout();
             SuspendLayout();
             // 
@@ -739,6 +740,114 @@ namespace SF3.Editor.Forms {
             tsmiTools_InsertData.Text = "&Insert Data...";
             tsmiTools_InsertData.Click += tsmiTools_InsertData_Click;
             // 
+            // tsmiSettings
+            // 
+            tsmiSettings.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { tsmiSettings_UseDropdowns, tsmiSettings_EnableDebugSettings, tsmiSettings_ShowErrorsOnFileLoad, tsmiSettings_MinimalChanges, tsmiSettings_Sep1, tsmiSettings_MPD, tsmiSettings_PolyChar });
+            tsmiSettings.Name = "tsmiSettings";
+            tsmiSettings.Size = new Size(61, 20);
+            tsmiSettings.Text = "&Settings";
+            // 
+            // tsmiSettings_UseDropdowns
+            // 
+            tsmiSettings_UseDropdowns.Name = "tsmiSettings_UseDropdowns";
+            tsmiSettings_UseDropdowns.Size = new Size(321, 22);
+            tsmiSettings_UseDropdowns.Text = "Use &Dropdowns for Named Values";
+            tsmiSettings_UseDropdowns.Click += tsmiSettings_UseDropdowns_Click;
+            // 
+            // tsmiSettings_EnableDebugSettings
+            // 
+            tsmiSettings_EnableDebugSettings.Name = "tsmiSettings_EnableDebugSettings";
+            tsmiSettings_EnableDebugSettings.Size = new Size(321, 22);
+            tsmiSettings_EnableDebugSettings.Text = "Show Debu&g Fields";
+            tsmiSettings_EnableDebugSettings.Click += tsmiSettings_EnableDebugSettings_Click;
+            // 
+            // tsmiSettings_ShowErrorsOnFileLoad
+            // 
+            tsmiSettings_ShowErrorsOnFileLoad.Name = "tsmiSettings_ShowErrorsOnFileLoad";
+            tsmiSettings_ShowErrorsOnFileLoad.Size = new Size(321, 22);
+            tsmiSettings_ShowErrorsOnFileLoad.Text = "Show &Errors when Loading Files";
+            tsmiSettings_ShowErrorsOnFileLoad.Click += tsmiSettings_ShowErrorsOnFileLoad_Click;
+            // 
+            // tsmiSettings_MinimalChanges
+            // 
+            tsmiSettings_MinimalChanges.Name = "tsmiSettings_MinimalChanges";
+            tsmiSettings_MinimalChanges.Size = new Size(321, 22);
+            tsmiSettings_MinimalChanges.Text = "M&inimal Changes when Importing Spritesheets";
+            tsmiSettings_MinimalChanges.Click += tsmiSettings_MinimalChanges_Click;
+            // 
+            // tsmiSettings_Sep1
+            // 
+            tsmiSettings_Sep1.Name = "tsmiSettings_Sep1";
+            tsmiSettings_Sep1.Size = new Size(318, 6);
+            // 
+            // tsmiSettings_MPD
+            // 
+            tsmiSettings_MPD.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { tsmiSettings_MPD_ImprovedNormalCalculations, tsmiSettings_MPD_UseFullHeightForNormals, tsmiSettings_MPD_IgnoreBlankTilesForSurfaceNormals, tsmiSettings_MPD_FixNormalOverflowUnderflowErrors, tsmiSettings_MPD_ClampNormalsThatCauseWrapArounds, tsmiSettings_MPD_Separator, tsmiSettings_MPD_UpdateChunkTableOnChunkResize, tsmiSettings_MPD_AutoRebuildMPDChunkTable });
+            tsmiSettings_MPD.Name = "tsmiSettings_MPD";
+            tsmiSettings_MPD.Size = new Size(321, 22);
+            tsmiSettings_MPD.Text = "&MPD";
+            // 
+            // tsmiSettings_MPD_ImprovedNormalCalculations
+            // 
+            tsmiSettings_MPD_ImprovedNormalCalculations.Name = "tsmiSettings_MPD_ImprovedNormalCalculations";
+            tsmiSettings_MPD_ImprovedNormalCalculations.Size = new Size(620, 22);
+            tsmiSettings_MPD_ImprovedNormalCalculations.Text = "Use Improved Surface Map Tile Normal Calculation Function";
+            tsmiSettings_MPD_ImprovedNormalCalculations.Click += tsmiSettings_MPD_ImprovedNormalCalculations_Click;
+            // 
+            // tsmiSettings_MPD_UseFullHeightForNormals
+            // 
+            tsmiSettings_MPD_UseFullHeightForNormals.Name = "tsmiSettings_MPD_UseFullHeightForNormals";
+            tsmiSettings_MPD_UseFullHeightForNormals.Size = new Size(620, 22);
+            tsmiSettings_MPD_UseFullHeightForNormals.Text = "Use Full Instead of Half Height for Surface Map Tile Normal Calculations (Not for Angle-Based Lighting)";
+            tsmiSettings_MPD_UseFullHeightForNormals.Click += tsmiSettings_MPD_UseFullHeightForNormals_Click;
+            // 
+            // tsmiSettings_MPD_IgnoreBlankTilesForSurfaceNormals
+            // 
+            tsmiSettings_MPD_IgnoreBlankTilesForSurfaceNormals.Name = "tsmiSettings_MPD_IgnoreBlankTilesForSurfaceNormals";
+            tsmiSettings_MPD_IgnoreBlankTilesForSurfaceNormals.Size = new Size(620, 22);
+            tsmiSettings_MPD_IgnoreBlankTilesForSurfaceNormals.Text = "Ignore Blank Tiles for Surface Map Normal Calculations";
+            tsmiSettings_MPD_IgnoreBlankTilesForSurfaceNormals.Click += tsmiSettings_MPD_IgnoreBlankTilesForSurfaceNormals_Click;
+            // 
+            // tsmiSettings_MPD_FixNormalOverflowUnderflowErrors
+            // 
+            tsmiSettings_MPD_FixNormalOverflowUnderflowErrors.Name = "tsmiSettings_MPD_FixNormalOverflowUnderflowErrors";
+            tsmiSettings_MPD_FixNormalOverflowUnderflowErrors.Size = new Size(620, 22);
+            tsmiSettings_MPD_FixNormalOverflowUnderflowErrors.Text = "Fix Surface Map Tile Normal >= 0.5 Sign Flipping";
+            tsmiSettings_MPD_FixNormalOverflowUnderflowErrors.Click += tsmiSettings_MPD_FixNormalOverflowUnderflowErrors_Click;
+            // 
+            // tsmiSettings_MPD_Separator
+            // 
+            tsmiSettings_MPD_Separator.Name = "tsmiSettings_MPD_Separator";
+            tsmiSettings_MPD_Separator.Size = new Size(617, 6);
+            // 
+            // tsmiSettings_MPD_UpdateChunkTableOnChunkResize
+            // 
+            tsmiSettings_MPD_UpdateChunkTableOnChunkResize.Name = "tsmiSettings_MPD_UpdateChunkTableOnChunkResize";
+            tsmiSettings_MPD_UpdateChunkTableOnChunkResize.Size = new Size(620, 22);
+            tsmiSettings_MPD_UpdateChunkTableOnChunkResize.Text = "Update Chunk Table on Chunk Resize";
+            tsmiSettings_MPD_UpdateChunkTableOnChunkResize.Click += tsmiSettings_MPD_UpdateChunkTableOnChunkResize_Click;
+            // 
+            // tsmiSettings_MPD_AutoRebuildMPDChunkTable
+            // 
+            tsmiSettings_MPD_AutoRebuildMPDChunkTable.Name = "tsmiSettings_MPD_AutoRebuildMPDChunkTable";
+            tsmiSettings_MPD_AutoRebuildMPDChunkTable.Size = new Size(620, 22);
+            tsmiSettings_MPD_AutoRebuildMPDChunkTable.Text = "Rebuild Chunk Table on Save";
+            tsmiSettings_MPD_AutoRebuildMPDChunkTable.Click += tsmiSettings_MPD_AutoRebuildMPDChunkTable_Click;
+            // 
+            // tsmiSettings_PolyChar
+            // 
+            tsmiSettings_PolyChar.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { tsmiSettings_PolyChar_AutoLoadAnimations });
+            tsmiSettings_PolyChar.Name = "tsmiSettings_PolyChar";
+            tsmiSettings_PolyChar.Size = new Size(321, 22);
+            tsmiSettings_PolyChar.Text = "&PolyChar";
+            // 
+            // tsmiSettings_PolyChar_AutoLoadAnimations
+            // 
+            tsmiSettings_PolyChar_AutoLoadAnimations.Name = "tsmiSettings_PolyChar_AutoLoadAnimations";
+            tsmiSettings_PolyChar_AutoLoadAnimations.Size = new Size(308, 22);
+            tsmiSettings_PolyChar_AutoLoadAnimations.Text = "Auto-&Load Animations from X014 and X8AN";
+            tsmiSettings_PolyChar_AutoLoadAnimations.Click += tsmiSettings_PolyChar_AutoLoadAnimations_Click;
+            // 
             // tsmiMonsters
             // 
             tsmiMonsters.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { tsmiMonsters_UnapplyMonsterEq, tsmiMonsters_ApplyMonsterEq });
@@ -974,114 +1083,6 @@ namespace SF3.Editor.Forms {
             tsmiPolyChar_LoadAnimations.Text = "&Load Animations from X014 and X8AN";
             tsmiPolyChar_LoadAnimations.Click += tsmiPolyChar_LoadAnimations_Click;
             // 
-            // tsmiSettings
-            // 
-            tsmiSettings.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { tsmiSettings_UseDropdowns, tsmiSettings_EnableDebugSettings, tsmiSettings_ShowErrorsOnFileLoad, tsmiSettings_MinimalChanges, tsmiSettings_Sep1, tsmiSettings_MPD, tsmiSettings_PolyChar });
-            tsmiSettings.Name = "tsmiSettings";
-            tsmiSettings.Size = new Size(61, 20);
-            tsmiSettings.Text = "&Settings";
-            // 
-            // tsmiSettings_UseDropdowns
-            // 
-            tsmiSettings_UseDropdowns.Name = "tsmiSettings_UseDropdowns";
-            tsmiSettings_UseDropdowns.Size = new Size(321, 22);
-            tsmiSettings_UseDropdowns.Text = "Use &Dropdowns for Named Values";
-            tsmiSettings_UseDropdowns.Click += tsmiSettings_UseDropdowns_Click;
-            // 
-            // tsmiSettings_EnableDebugSettings
-            // 
-            tsmiSettings_EnableDebugSettings.Name = "tsmiSettings_EnableDebugSettings";
-            tsmiSettings_EnableDebugSettings.Size = new Size(321, 22);
-            tsmiSettings_EnableDebugSettings.Text = "Show Debu&g Fields";
-            tsmiSettings_EnableDebugSettings.Click += tsmiSettings_EnableDebugSettings_Click;
-            // 
-            // tsmiSettings_ShowErrorsOnFileLoad
-            // 
-            tsmiSettings_ShowErrorsOnFileLoad.Name = "tsmiSettings_ShowErrorsOnFileLoad";
-            tsmiSettings_ShowErrorsOnFileLoad.Size = new Size(321, 22);
-            tsmiSettings_ShowErrorsOnFileLoad.Text = "Show &Errors when Loading Files";
-            tsmiSettings_ShowErrorsOnFileLoad.Click += tsmiSettings_ShowErrorsOnFileLoad_Click;
-            // 
-            // tsmiSettings_MinimalChanges
-            // 
-            tsmiSettings_MinimalChanges.Name = "tsmiSettings_MinimalChanges";
-            tsmiSettings_MinimalChanges.Size = new Size(321, 22);
-            tsmiSettings_MinimalChanges.Text = "M&inimal Changes when Importing Spritesheets";
-            tsmiSettings_MinimalChanges.Click += tsmiSettings_MinimalChanges_Click;
-            // 
-            // tsmiSettings_Sep1
-            // 
-            tsmiSettings_Sep1.Name = "tsmiSettings_Sep1";
-            tsmiSettings_Sep1.Size = new Size(318, 6);
-            // 
-            // tsmiSettings_MPD
-            // 
-            tsmiSettings_MPD.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { tsmiSettings_MPD_ImprovedNormalCalculations, tsmiSettings_MPD_UseFullHeightForNormals, tsmiSettings_MPD_IgnoreBlankTilesForSurfaceNormals, tsmiSettings_MPD_FixNormalOverflowUnderflowErrors, tsmiSettings_MPD_Separator, tsmiSettings_MPD_UpdateChunkTableOnChunkResize, tsmiSettings_MPD_AutoRebuildMPDChunkTable });
-            tsmiSettings_MPD.Name = "tsmiSettings_MPD";
-            tsmiSettings_MPD.Size = new Size(321, 22);
-            tsmiSettings_MPD.Text = "&MPD";
-            // 
-            // tsmiSettings_MPD_ImprovedNormalCalculations
-            // 
-            tsmiSettings_MPD_ImprovedNormalCalculations.Name = "tsmiSettings_MPD_ImprovedNormalCalculations";
-            tsmiSettings_MPD_ImprovedNormalCalculations.Size = new Size(620, 22);
-            tsmiSettings_MPD_ImprovedNormalCalculations.Text = "Use Improved Surface Map Tile Normal Calculation Function";
-            tsmiSettings_MPD_ImprovedNormalCalculations.Click += tsmiSettings_MPD_ImprovedNormalCalculations_Click;
-            // 
-            // tsmiSettings_MPD_UseFullHeightForNormals
-            // 
-            tsmiSettings_MPD_UseFullHeightForNormals.Name = "tsmiSettings_MPD_UseFullHeightForNormals";
-            tsmiSettings_MPD_UseFullHeightForNormals.Size = new Size(620, 22);
-            tsmiSettings_MPD_UseFullHeightForNormals.Text = "Use Full Instead of Half Height for Surface Map Tile Normal Calculations (Not for Angle-Based Lighting)";
-            tsmiSettings_MPD_UseFullHeightForNormals.Click += tsmiSettings_MPD_UseFullHeightForNormals_Click;
-            // 
-            // tsmiSettings_MPD_IgnoreBlankTilesForSurfaceNormals
-            // 
-            tsmiSettings_MPD_IgnoreBlankTilesForSurfaceNormals.Name = "tsmiSettings_MPD_IgnoreBlankTilesForSurfaceNormals";
-            tsmiSettings_MPD_IgnoreBlankTilesForSurfaceNormals.Size = new Size(620, 22);
-            tsmiSettings_MPD_IgnoreBlankTilesForSurfaceNormals.Text = "Ignore Blank Tiles for Surface Map Normal Calculations";
-            tsmiSettings_MPD_IgnoreBlankTilesForSurfaceNormals.Click += tsmiSettings_MPD_IgnoreBlankTilesForSurfaceNormals_Click;
-            // 
-            // tsmiSettings_MPD_FixNormalOverflowUnderflowErrors
-            // 
-            tsmiSettings_MPD_FixNormalOverflowUnderflowErrors.Name = "tsmiSettings_MPD_FixNormalOverflowUnderflowErrors";
-            tsmiSettings_MPD_FixNormalOverflowUnderflowErrors.Size = new Size(620, 22);
-            tsmiSettings_MPD_FixNormalOverflowUnderflowErrors.Text = "Fix Surface Map Tile Normal >= 0.5 Sign Flipping";
-            tsmiSettings_MPD_FixNormalOverflowUnderflowErrors.Click += tsmiSettings_MPD_FixNormalOverflowUnderflowErrors_Click;
-            // 
-            // tsmiSettings_MPD_Separator
-            // 
-            tsmiSettings_MPD_Separator.Name = "tsmiSettings_MPD_Separator";
-            tsmiSettings_MPD_Separator.Size = new Size(617, 6);
-            // 
-            // tsmiSettings_MPD_UpdateChunkTableOnChunkResize
-            // 
-            tsmiSettings_MPD_UpdateChunkTableOnChunkResize.Name = "tsmiSettings_MPD_UpdateChunkTableOnChunkResize";
-            tsmiSettings_MPD_UpdateChunkTableOnChunkResize.Size = new Size(620, 22);
-            tsmiSettings_MPD_UpdateChunkTableOnChunkResize.Text = "Update Chunk Table on Chunk Resize";
-            tsmiSettings_MPD_UpdateChunkTableOnChunkResize.Click += tsmiSettings_MPD_UpdateChunkTableOnChunkResize_Click;
-            // 
-            // tsmiSettings_MPD_AutoRebuildMPDChunkTable
-            // 
-            tsmiSettings_MPD_AutoRebuildMPDChunkTable.Name = "tsmiSettings_MPD_AutoRebuildMPDChunkTable";
-            tsmiSettings_MPD_AutoRebuildMPDChunkTable.Size = new Size(620, 22);
-            tsmiSettings_MPD_AutoRebuildMPDChunkTable.Text = "Rebuild Chunk Table on Save";
-            tsmiSettings_MPD_AutoRebuildMPDChunkTable.Click += tsmiSettings_MPD_AutoRebuildMPDChunkTable_Click;
-            // 
-            // tsmiSettings_PolyChar
-            // 
-            tsmiSettings_PolyChar.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { tsmiSettings_PolyChar_AutoLoadAnimations });
-            tsmiSettings_PolyChar.Name = "tsmiSettings_PolyChar";
-            tsmiSettings_PolyChar.Size = new Size(321, 22);
-            tsmiSettings_PolyChar.Text = "&PolyChar";
-            // 
-            // tsmiSettings_PolyChar_AutoLoadAnimations
-            // 
-            tsmiSettings_PolyChar_AutoLoadAnimations.Name = "tsmiSettings_PolyChar_AutoLoadAnimations";
-            tsmiSettings_PolyChar_AutoLoadAnimations.Size = new Size(308, 22);
-            tsmiSettings_PolyChar_AutoLoadAnimations.Text = "Auto-&Load Animations from X014 and X8AN";
-            tsmiSettings_PolyChar_AutoLoadAnimations.Click += tsmiSettings_PolyChar_AutoLoadAnimations_Click;
-            // 
             // tsmiHelp
             // 
             tsmiHelp.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { tsmiHelp_About });
@@ -1095,6 +1096,13 @@ namespace SF3.Editor.Forms {
             tsmiHelp_About.Size = new Size(107, 22);
             tsmiHelp_About.Text = "&About";
             tsmiHelp_About.Click += tsmiHelp_About_Click;
+            // 
+            // tsmiSettings_MPD_ClampNormalsThatCauseWrapArounds
+            // 
+            tsmiSettings_MPD_ClampNormalsThatCauseWrapArounds.Name = "tsmiSettings_MPD_ClampNormalsThatCauseWrapArounds";
+            tsmiSettings_MPD_ClampNormalsThatCauseWrapArounds.Size = new Size(620, 22);
+            tsmiSettings_MPD_ClampNormalsThatCauseWrapArounds.Text = "Clamp Normal Angles That Cause Wrap-Arounds with Angle-Based Lighting";
+            tsmiSettings_MPD_ClampNormalsThatCauseWrapArounds.Click += tsmiSettings_MPD_ClampNormalsThatCauseWrapArounds_Click;
             // 
             // SF3EditorForm
             // 
@@ -1247,5 +1255,6 @@ namespace SF3.Editor.Forms {
         private System.Windows.Forms.ToolStripMenuItem tsmiSettings_PolyChar;
         private System.Windows.Forms.ToolStripMenuItem tsmiSettings_PolyChar_AutoLoadAnimations;
         private System.Windows.Forms.ToolStripMenuItem tsmiMPD_CopyModelLoD0ATTRs;
+        private System.Windows.Forms.ToolStripMenuItem tsmiSettings_MPD_ClampNormalsThatCauseWrapArounds;
     }
 }

@@ -11,7 +11,6 @@ using SF3.MPD.Extensions;
 using SF3.MPD.Interfaces;
 using SF3.Types;
 using SF3.Win.App;
-using SF3.Win.Extensions;
 using SF3.Win.OpenGL.GLResources.MPD;
 using SF3.Win.OpenGL.GLResources.Shared;
 using SF3.Win.OpenGL.Renderers.MPD;
@@ -484,7 +483,8 @@ namespace SF3.Win.Controls {
         private Vector3 GetLightVector() {
             if (MPD_File == null)
                 return new Vector3(0, -1, 0);
-            return MPD_File.Lighting.ToVector().ToOpenTKVector3();
+            var vec = MPD_File.Lighting.ToVector();
+            return new Vector3(vec.X.Float, -vec.Y.Float, -vec.Z.Float);
         }
 
         private float _frameDeltaTimeInMs = 0;

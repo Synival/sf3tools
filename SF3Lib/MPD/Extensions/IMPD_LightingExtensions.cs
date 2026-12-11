@@ -21,11 +21,11 @@ namespace SF3.MPD.Extensions {
 
         public static VECTOR ToVector(this IMPD_Lighting lighting) {
             var pitchInRadians = lighting.Pitch / 180.0f * Math.PI;
-            var pitchSin = -Math.Sin(pitchInRadians);
-            var pitchCos = Math.Cos(pitchInRadians);
+            var pitchSin = Math.Sin(pitchInRadians);
+            var pitchCos = -Math.Cos(pitchInRadians);
 
             var yawInRadians = lighting.Yaw / 180.0f * Math.PI;
-            var x = (float) (-Math.Sin(yawInRadians) * pitchCos);
+            var x = (float) (Math.Sin(yawInRadians) * pitchCos);
             var y = (float) pitchSin;
             var z = (float) (Math.Cos(yawInRadians) * pitchCos);
 

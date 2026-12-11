@@ -1,5 +1,5 @@
 ﻿using System;
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using CommonLib.SGL;
 using CommonLib.Types;
 using SF3.MPD.Interfaces;
@@ -104,6 +104,12 @@ namespace SF3.MPD.Extensions {
             // Correct for some vanilla bugs if set.
             if (settings.FixPositiveOneHalfSignFlipping)
                 vec = SurfaceUtils.FixPositiveOneHalfSignFlipping(vec);
+
+            if (settings.MaxAngleOfIncidence.HasValue) {
+                var maxAngle = (float) Math.Abs(settings.MaxAngleOfIncidence.Value);
+                var minAngle = -maxAngle;
+                vec = SurfaceUtils.ClampAngleOfIncidence(vec, lightVector, minAngle, maxAngle);
+            }
 
             return vec;
         }

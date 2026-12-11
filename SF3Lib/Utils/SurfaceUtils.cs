@@ -1,6 +1,7 @@
 ﻿using System;
 using CommonLib.SGL;
 using CommonLib.Types;
+using CommonLib.Utils;
 
 namespace SF3.Utils {
     public static class SurfaceUtils {
@@ -106,5 +107,42 @@ namespace SF3.Utils {
         /// <returns>A vertex Y coordinate.</returns>
         public static int TileToVertexY(int tileY, CornerType corner)
             => tileY + corner.GetVertexOffsetY();
+
+        private static readonly float c_180DivPi = 180.0f / (float) Math.PI;
+        private static readonly float c_piDiv180 = (float) Math.PI / 180.0f;
+
+        /// <summary>
+        /// Clamps vector (like anormal) to a maximum positive/negative angle after applying a light vector.
+        /// </summary>
+        /// <param name="vec">Vector to clamp.</param>
+        /// <param name="lightVector">Vector to apply before clamping.</param>
+        /// <param name="minAngle">Minimum angle (inclusive).</param>
+        /// <param name="maxAngle">Maximum angle (inclusive).</param>
+        /// <returns>A vector with an angle of incidence clamped within [minAngle, maxAngle].</returns>
+        public static VECTOR ClampAngleOfIncidence(VECTOR vec, VECTOR lightVector, float minAngle, float maxAngle) {
+            // Get the angle.
+            float dot = MathHelpers.Clamp(VECTOR.Dot(vec, lightVector), -1f, 1f);
+            float currentAngle = MathHelpers.ActualMod((float) (Math.Acos(dot) * c_180DivPi), 360.0f);
+            if (currentAngle >= 180.0f)
+                currentAngle -= 180.0f;
+
+            // Ignore angles already within range.
+            if (currentAngle >= minAngle && currentAngle <= maxAngle)
+                return vec;
+
+            // Force into range.
+            var clampedAngle = MathHelpers.Clamp(currentAngle, minAngle, maxAngle);
+
+            // Rotate vec toward lightVector by (currentAngle - clampedAngle) degrees.
+            var deltaRad = (currentAngle - clampedAngle) * c_piDiv180;
+            var cosA = (float) Math.Cos(deltaRad);
+            var sinA = (float) Math.Sin(deltaRad);
+
+            var axis = VECTOR.Cross(vec, lightVector).Normalized();
+            var crossAxisVec = VECTOR.Cross(axis, vec);
+
+            var result = ((vec * cosA) + (crossAxisVec * sinA)).Normalized();
+            return result;
+        }
     }
 }

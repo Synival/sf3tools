@@ -135,7 +135,9 @@ namespace SF3.Win.Controls {
                 .Select(x => (byte) Math.Clamp(x + diff, 0, 255))
                 .ToArray();
 
-            eo.Surface.NormalSettings = AppSettings.Get().MakeNormalCalculationSettings();
+            eo.Surface.NormalSettings = AppSettings.Get().MakeNormalCalculationSettings(
+                considerAngleOfIncidence: eo.Surface.MPD.Settings.NarrowAngleBasedLightmap
+            );
             eo.SetVertexHeights(heights);
             UpdateVertexHeights();
         }
@@ -144,7 +146,9 @@ namespace SF3.Win.Controls {
             // TODO: support multiple selection!
             var eo = EditingObjects[0];
 
-            eo.Surface.NormalSettings = AppSettings.Get().MakeNormalCalculationSettings();
+            eo.Surface.NormalSettings = AppSettings.Get().MakeNormalCalculationSettings(
+                considerAngleOfIncidence: eo.Surface.MPD.Settings.NarrowAngleBasedLightmap
+            );
             eo.SetVertexHeight(corner, value);
             UpdateVertexHeights();
         }
@@ -153,7 +157,9 @@ namespace SF3.Win.Controls {
             // TODO: support multiple selection!
             var eo = EditingObjects[0];
 
-            eo.Surface.NormalSettings = AppSettings.Get().MakeNormalCalculationSettings();
+            eo.Surface.NormalSettings = AppSettings.Get().MakeNormalCalculationSettings(
+                considerAngleOfIncidence: eo.Surface.MPD.Settings.NarrowAngleBasedLightmap
+            );
             eo.SetFlatAndUpdateHeights(cbModelTileIsFlat.Checked);
             UpdateVertexHeights();
             UpdateVertexHeightsEnabled();

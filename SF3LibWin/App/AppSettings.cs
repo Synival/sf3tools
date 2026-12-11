@@ -94,12 +94,13 @@ namespace SF3.Win.App {
         /// Creates a NormalCalculationSettings based on settings in the AppSettings.
         /// </summary>
         /// <returns>A new NormalCalculationSettings instance.</returns>
-        public NormalCalculationSettings MakeNormalCalculationSettings() {
+        public NormalCalculationSettings MakeNormalCalculationSettings(bool considerAngleOfIncidence) {
             return new NormalCalculationSettings(
                 UseImprovedNormalCalculations ? POLYGON_NormalCalculationMethod.WeightedVerticalTriangles : POLYGON_NormalCalculationMethod.TopRightTriangle,
                 UseVanillaHalfHeightForSurfaceNormalCalculations,
                 FixSurfaceMapTileNormalOverflowUnderflowErrors,
-                IgnoreBlankTilesForSurfaceNormalCalculations
+                IgnoreBlankTilesForSurfaceNormalCalculations,
+                (considerAngleOfIncidence && ClampAnglesForScenario2SurfaceLighting) ? 44.50f : null
             );
         }
 
@@ -458,6 +459,18 @@ namespace SF3.Win.App {
         }
         private bool _fixSurfaceMapTileNormalOverflowUnderflowErrors = true;
         public event EventHandler FixSurfaceMapTileNormalOverflowUnderflowErrorsChanged;
+
+        /// <summary>
+        /// When enabled, when calculating normals for narrow angle-based lighting used in Scenario 2 and later, normal angles that
+        /// would cause the light map to wrap-around are clamped to prevent it. This occurs with steep mountains and is usually on
+        /// a specific side. How the angles are clamped depends on the light vector in the map.
+        /// </summary>
+        public bool ClampAnglesForScenario2SurfaceLighting {
+            get => _clampAnglesForScenario2SurfaceLighting;
+            set => SetValue(ref _clampAnglesForScenario2SurfaceLighting, value, ClampAnglesForScenario2SurfaceLightingChanged);
+        }
+        private bool _clampAnglesForScenario2SurfaceLighting = true;
+        public event EventHandler ClampAnglesForScenario2SurfaceLightingChanged;
 
         /// <summary>
         /// When enabled, if a chunk in an MPD is resized, it will automatically update the chunk table, updating the chunk's own size

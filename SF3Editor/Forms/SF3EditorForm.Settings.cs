@@ -15,6 +15,8 @@ namespace SF3.Editor.Forms {
             tsmiSettings_MPD_UseFullHeightForNormals.Checked          = !_appSettings.UseVanillaHalfHeightForSurfaceNormalCalculations;
             tsmiSettings_MPD_IgnoreBlankTilesForSurfaceNormals.Checked = _appSettings.IgnoreBlankTilesForSurfaceNormalCalculations;
             tsmiSettings_MPD_FixNormalOverflowUnderflowErrors.Checked = _appSettings.FixSurfaceMapTileNormalOverflowUnderflowErrors;
+            tsmiSettings_MPD_ClampNormalsThatCauseWrapArounds.Checked = _appSettings.ClampAnglesForScenario2SurfaceLighting;
+
             tsmiSettings_MPD_UpdateChunkTableOnChunkResize.Checked    = _appSettings.AutoUpdateMPDChunkTableOnChunkResize;
             tsmiSettings_MPD_AutoRebuildMPDChunkTable.Checked         = _appSettings.AutoRebuildMPDChunkTableOnSave;
 
@@ -44,6 +46,8 @@ namespace SF3.Editor.Forms {
                 => { tsmiSettings_MPD_IgnoreBlankTilesForSurfaceNormals.Checked = _appSettings.IgnoreBlankTilesForSurfaceNormalCalculations; _appSettings.Serialize(); };
             _appSettings.FixSurfaceMapTileNormalOverflowUnderflowErrorsChanged += (s, e)
                 => { tsmiSettings_MPD_FixNormalOverflowUnderflowErrors.Checked = _appSettings.FixSurfaceMapTileNormalOverflowUnderflowErrors; _appSettings.Serialize(); };
+            _appSettings.ClampAnglesForScenario2SurfaceLightingChanged += (s, e)
+                => { tsmiSettings_MPD_ClampNormalsThatCauseWrapArounds.Checked = _appSettings.ClampAnglesForScenario2SurfaceLighting; _appSettings.Serialize(); };
 
             _appSettings.AutoUpdateMPDChunkTableOnChunkResizeChanged += (s, e) => {
                 tsmiSettings_MPD_UpdateChunkTableOnChunkResize.Checked = _appSettings.AutoUpdateMPDChunkTableOnChunkResize;
@@ -78,6 +82,9 @@ namespace SF3.Editor.Forms {
             => _appSettings.IgnoreBlankTilesForSurfaceNormalCalculations = !_appSettings.IgnoreBlankTilesForSurfaceNormalCalculations;
         private void tsmiSettings_MPD_FixNormalOverflowUnderflowErrors_Click(object sender, EventArgs e)
             => _appSettings.FixSurfaceMapTileNormalOverflowUnderflowErrors = !_appSettings.FixSurfaceMapTileNormalOverflowUnderflowErrors;
+        private void tsmiSettings_MPD_ClampNormalsThatCauseWrapArounds_Click(object sender, EventArgs e)
+            => _appSettings.ClampAnglesForScenario2SurfaceLighting = !_appSettings.ClampAnglesForScenario2SurfaceLighting;
+
         private void tsmiSettings_MPD_UpdateChunkTableOnChunkResize_Click(object sender, EventArgs e)
             => _appSettings.AutoUpdateMPDChunkTableOnChunkResize = !_appSettings.AutoUpdateMPDChunkTableOnChunkResize;
         private void tsmiSettings_MPD_AutoRebuildMPDChunkTable_Click(object sender, EventArgs e)

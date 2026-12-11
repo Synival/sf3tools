@@ -293,7 +293,9 @@ namespace SF3.Win.Controls {
             thisTile.TerrainType = terrainType;
             var updateSurfaceModel = !thisTile.IsFlat;
 
-            MPD_File.Surface.NormalSettings = _appSettings.MakeNormalCalculationSettings();
+            MPD_File.Surface.NormalSettings = _appSettings.MakeNormalCalculationSettings(
+                considerAngleOfIncidence: MPD_File.Settings.NarrowAngleBasedLightmap
+            );
             for (int x2 = Math.Max(0, x - nearbyRange); x2 <= Math.Min(63, x + nearbyRange); x2++) {
                 for (int y2 = Math.Max(0, y - nearbyRange); y2 <= Math.Min(63, y + nearbyRange); y2++) {
                     var affectedTile = MPD_File.Surface.GetTile(x2, y2);

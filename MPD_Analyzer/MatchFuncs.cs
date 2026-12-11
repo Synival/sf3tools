@@ -531,7 +531,11 @@ namespace MPD_Analyzer {
 
             var lightVector = mpdFile.Lighting.ToVector();
             mpdFile.Surface.NormalSettings = new NormalCalculationSettings(
-                POLYGON_NormalCalculationMethod.TopRightTriangle, true, false, false
+                calculationMethod: POLYGON_NormalCalculationMethod.TopRightTriangle,
+                halfHeight: true,
+                fixPositiveOneHalfSignFlipping: false,
+                ignoreBlankTiles: false,
+                maxAngleOfIncidence: null
             );
 
             int added = 0;
