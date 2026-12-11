@@ -95,7 +95,7 @@ namespace MPD_Analyzer {
         public static Mutex s_meshesMutex = new Mutex();
 
         private static string[]? MPD_MatchFunc(MPD_File mpdFile, ScenarioType scenario, string filename) {
-            return MatchFuncs.WriteGLBs(mpdFile, scenario, filename);
+            return MatchFuncs.HasContradictoryLights(mpdFile);
         }
 
         public static void Main(string[] args) {

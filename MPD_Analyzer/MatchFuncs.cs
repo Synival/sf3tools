@@ -660,5 +660,17 @@ namespace MPD_Analyzer {
             File.WriteAllBytes(directory + $"{filename}.glb", data);
             return [];
         }
+
+        public static string[]? HasContradictoryLights(MPD_File mpdFile) {
+            var allAttrs = mpdFile.ModelCollections
+                .Select(x => x.Value as ModelChunk)
+                .Where(x => x != null)
+                .SelectMany(x => x.AttrTablesByMemoryAddress)
+                .SelectMany(x => x.Value)
+                .ToArray();
+
+            var weirdAttrs = allAttrs.Where(x => !x.UseLight && x.CL_Gouraud).ToArray();
+            return weirdAttrs.Length == 0 ? null : weirdAttrs.Select(x => x.Address.ToString()).ToArray();
+        }
     }
 }
