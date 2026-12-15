@@ -8,7 +8,7 @@ using SF3.Types;
 namespace SF3.Models.Structs.X1.Battle {
     public class BattleHeader : Struct, ITableContainer {
         private readonly int _mapPointersTableAddressAddr;
-        private readonly int _unknown0x04Addr;
+        private readonly int _unused0x04Addr;
         private readonly int _mapMoveCoordFlagsPointerTableAddressAddr;
         private readonly int _teamsCantAttackTableAddressAddr;
         private readonly int _teamsCanSupportTableAddressAddr;
@@ -20,7 +20,7 @@ namespace SF3.Models.Structs.X1.Battle {
             RamAddress         = ramAddress;
 
             _mapPointersTableAddressAddr       = address + 0x00; // 4 bytes
-            _unknown0x04Addr                   = address + 0x04; // 4 bytes
+            _unused0x04Addr                    = address + 0x04; // 4 bytes
             _mapMoveCoordFlagsPointerTableAddressAddr = address + 0x08; // 4 bytes
             _teamsCantAttackTableAddressAddr   = address + 0x0C; // 4 bytes
             _teamsCanSupportTableAddressAddr   = address + 0x10; // 4 bytes
@@ -51,11 +51,11 @@ namespace SF3.Models.Structs.X1.Battle {
             set => Data.SetInt32(_mapPointersTableAddressAddr, value);
         }
 
-        [TableViewModelColumn(addressField: nameof(_unknown0x04Addr), displayOrder: 1, isPointer: true, minWidth: 80)]
+        [TableViewModelColumn(addressField: nameof(_unused0x04Addr), displayOrder: 1, isPointer: true, minWidth: 80)]
         [BulkCopy]
-        public int Unknown0x04 {
-            get => Data.GetInt32(_unknown0x04Addr);
-            set => Data.SetInt32(_unknown0x04Addr, value);
+        public int Unused0x04 {
+            get => Data.GetInt32(_unused0x04Addr);
+            set => Data.SetInt32(_unused0x04Addr, value);
         }
 
         [TableViewModelColumn(addressField: nameof(_mapMoveCoordFlagsPointerTableAddressAddr), displayOrder: 2, isPointer: true, minWidth: 80)]

@@ -29,5 +29,6 @@ namespace SF3.Models.Files.X1 {
         Dictionary<uint, ActorScript> ScriptsByAddress { get; }
         MapUpdateFuncTable MapUpdateFuncTable { get; }
         BattleTalkTable BattleTalkTable { get; }
+        BattleNpcsPointerTable BattleNpcsPointerTable { get; }
     }
 }

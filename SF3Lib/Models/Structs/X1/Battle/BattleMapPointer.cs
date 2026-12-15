@@ -1,6 +1,5 @@
 using CommonLib.Attributes;
 using SF3.ByteData;
-using SF3.Models.Tables.X1.Battle;
 using SF3.Types;
 
 namespace SF3.Models.Structs.X1.Battle {
@@ -14,7 +13,7 @@ namespace SF3.Models.Structs.X1.Battle {
             BattleHeader       = battleHeader;
             MapLeader          = mapLeader;
 
-            _pointerAddr = Address; // 2 bytes
+            _pointerAddr = Address; // 4 bytes
 
             UpdateBattle();
         }
@@ -35,7 +34,12 @@ namespace SF3.Models.Structs.X1.Battle {
             if (_battleMap != null && Pointer == _battleMap.Address)
                 return;
 
-            _battleMap = new BattleMap(Data, ID, $"Battle_{MapLeader}", MapLeader, Pointer - BattleHeader.RamAddress, HasLargeEnemyTable, Scenario, BattleHeader);
+            try {
+                _battleMap = new BattleMap(Data, ID, $"Battle_{MapLeader}", MapLeader, Pointer - BattleHeader.RamAddress, HasLargeEnemyTable, Scenario, BattleHeader);
+            }
+            catch {
+                _battleMap = null;
+            }
         }
 
         public MapLeaderType MapLeader { get; }

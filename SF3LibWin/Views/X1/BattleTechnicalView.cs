@@ -16,14 +16,16 @@ namespace SF3.Win.Views.X1 {
                 return control;
 
             var ngc = NameGetterContext;
+
+            CreateChild(new DataModelView("Header", Model, ngc));
+
             if (Model.MapPointerTable != null)
                 CreateChild(new TableView("Map Pointers", Model.MapPointerTable, ngc));
-
             if (Model.MapMoveCoordFlagsPointerTable != null)
                 CreateChild(new TableView("Map Move Coord Flag Pointers", Model.MapMoveCoordFlagsPointerTable, ngc));
             if (Model.MapMoveCoordFlagsPointerTable != null)
                 foreach (var warps in Model.MapMoveCoordFlagsPointerTable.Select(x => x.MapMoveCoordFlagsTable).Where(x => x != null).ToArray())
-                    CreateChild(new TableView($"Map Move Coord Flags ({warps.MapLeader})", warps, ngc));
+                    CreateChild(new TableView($"Raw Map Move ({warps.MapLeader})", warps, ngc));
 
             return control;
         }

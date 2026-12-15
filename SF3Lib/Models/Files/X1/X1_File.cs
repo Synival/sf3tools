@@ -53,6 +53,7 @@ namespace SF3.Models.Files.X1 {
             int battleHeaderAddress;
             int enterAddress;
             int arrowAddress;
+            int battleNpcTablesAddress;
 
             int tileMovementAddress;
             int characterTargetPriorityTablesAddresses;
@@ -101,6 +102,7 @@ namespace SF3.Models.Files.X1 {
                 var talkPtrAddr = isScn1OrBTL99 ? 0xF0 : 0xFC;
                 var talkPtrValue = (uint) Data.GetInt32(talkPtrAddr);
                 battleTalkAddress = (talkPtrValue != 0xFFFFFFFF) ? (int) (talkPtrValue - RamAddress) : -1;
+                battleNpcTablesAddress = Scenario >= ScenarioType.Scenario2 ? Data.GetInt32(0x180) - RamAddress : -1;
 
                 // Determine the location of the TileMovementTable, which isn't so straight-forward.
                 // This table is not present in Scenario 1.
@@ -143,10 +145,11 @@ namespace SF3.Models.Files.X1 {
                 tileMovementAddress = -1;
                 characterTargetPriorityTablesAddresses = -1;
                 battleTalkAddress = -1;
+                battleNpcTablesAddress = -1;
             }
 
             // Add tables present outside of the battle tables.
-            var tables = new List<ITable>();
+            var tables             = new List<ITable>();
             var interactableTables = new List<InteractableTable>();
             var npcTables          = new List<NpcTable>();
 
@@ -162,6 +165,13 @@ namespace SF3.Models.Files.X1 {
                     Discoveries.AddStruct((uint) (battle.Header.Address + RamAddress), "BattleHeader", $"Battle_{battle.MapLeader}", battle.Header.Size);
                 }
             }
+
+            if (battleNpcTablesAddress >= 0) {
+                tables.Add(BattleNpcsPointerTable = BattleNpcsPointerTable.Create(Data, "BattleNPCs", battleNpcTablesAddress, BattleHeader, null));
+                var newNpcTables = BattleNpcsPointerTable.Select(x => x.NpcTable).Where(x => x != null).ToArray();
+                npcTables.AddRange(newNpcTables);
+            }
+
             if (npcAddress >= 0)
                 npcTables.Add(NpcTable.Create(Data, $"{nameof(NpcTable)}01 (@0x{npcAddress + RamAddress:X8}) (Default)", npcAddress, null));
             if (interactableAddress >= 0)
@@ -861,6 +871,8 @@ namespace SF3.Models.Files.X1 {
         public IEnumerable<BlacksmithTable> BlacksmithTables { get; private set; }
         [BulkCopyRecurse]
         public BattleTalkTable BattleTalkTable { get; private set; }
+        [BulkCopyRecurse]
+        public BattleNpcsPointerTable BattleNpcsPointerTable { get; private set; }
 
         public IEnumerable<IScene> Scenes { get; private set; }
     }

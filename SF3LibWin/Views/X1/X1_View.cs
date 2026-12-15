@@ -26,6 +26,9 @@ namespace SF3.Win.Views.X1 {
             if (Model.BattleHeader != null)
                 CreateChild(new BattleView("Battle", Model.BattleHeader, ngc));
 
+            if (Model.BattleNpcsPointerTable != null)
+                CreateChild(new TableView("Battle NPC Pointers (Scn2+)", Model.BattleNpcsPointerTable, ngc));
+
             if (Model.NpcTables?.Any() == true) {
                 var count = Model.NpcTables.Count();
                 var countStr = (count > 1) ? $" ({count})" : "";
